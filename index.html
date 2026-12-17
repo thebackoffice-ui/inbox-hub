@@ -693,7 +693,7 @@ function renderOverview(){
   const verb = { binned: "ti-trash", filed: "ti-folder", flagged: "ti-star" };
   $("sinceNote").textContent = `What the sorter ${live ? "did" : "would do"} since the last daily email${status.last_summary_date ? " (" + status.last_summary_date + ")" : ""}. Tap a row to check every sender.`;
   $("sinceRows").innerHTML = rs.length ? rs.map((r, ri) => `<button class="row" data-ri="${ri}" aria-label="See every sender: ${esc(r.rule)}, ${esc(r.action)}"><span class="tick t-${esc(r.action)}"><i class="ti ${verb[r.action] || "ti-check"}"></i></span>
-    <span class="grow">${esc(r.rule)}<small>${esc(r.top.map(t => t.sender.replace(/<.*>/, "").replace(/"/g, "").trim() || t.sender).slice(0, 3).join(", "))}</small></span>
+    <span class="grow">${esc(r.rule)}<small>${esc((r.senders || r.top || []).map(t => t.sender.replace(/<.*>/, "").replace(/"/g, "").trim() || t.sender).slice(0, 3).join(", "))}</small></span>
     <span class="r"><b>${pretty(r.total)}</b>${esc(r.action)}</span><i class="ti ti-chevron-right chev"></i></button>`).join("") : `<p class="empty">All quiet since the last summary.</p>`;
 
   const un = status.unsorted || [];
