@@ -465,7 +465,7 @@ function ago(iso){
   const h = Math.round(m / 60); if (h < 24) return `${h} h ago`;
   return `${Math.round(h / 24)} d ago`;
 }
-const timeFmt = d => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const timeFmt = d => d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 function nextRunText(){
   const n = new Date(); const t = new Date(n); t.setMinutes(17, 0, 0); if (t <= n) t.setHours(t.getHours() + 1);
   return `${timeFmt(t)} (every hour at 17 past - GitHub can run a few minutes late)`;
@@ -606,7 +606,7 @@ function renderRuns(){
     const what = h?.job_mode && h.job_mode !== "sort" ? h.job_mode : r.event === "schedule" ? "Hourly" : "Manual";
     return `<a class="row" href="${esc(r.html_url)}" target="_blank" rel="noopener" style="text-decoration:none">
       <span class="tick"><i class="ti ${r.event === "schedule" ? "ti-clock" : "ti-hand-click"}"></i></span>
-      <span class="grow">${esc(new Date(r.created_at).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }))}<small>${esc(what)}${secs != null ? " &middot; " + secs + "s" : ""}</small></span>
+      <span class="grow">${esc(new Date(r.created_at).toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" }))}<small>${esc(what)}${secs != null ? " &middot; " + secs + "s" : ""}</small></span>
       ${dots}<span class="pill ${cls}">${esc(label)}</span></a>`;
   }).join("") : `<p class="empty">No runs yet.</p>`;
   const secs = (status?.history || []).map(h => h.sorting_seconds).filter(n => n != null);
