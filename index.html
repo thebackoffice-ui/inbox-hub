@@ -939,7 +939,7 @@ function renderBacklog(){
       <div class="head"><span class="ic logo-${k}"><img src="${LOGOS[k]}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<i class=&quot;ti ${icon}&quot;></i>'"></span>${a.error ? `<span class="pill bad">Couldn't count</span>` : ""}</div>
       <span class="name">${label}</span>
       <span class="total">${a.inbox == null ? "-" : pretty(a.inbox)}</span>
-      <span class="unit">in the inbox</span>
+      <span class="unit">in the inbox${a.partial ? ` - so far checked ${pretty(a.read)} of the ${pretty(a.old)} old ones` : ""}</span>
       <div class="split">
         <div><b>${pretty(a.old)}</b><span>old</span></div>
         <div><b>${pretty(a.sortable)}</b><span>to clear</span></div>
