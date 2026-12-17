@@ -75,6 +75,10 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .box{display:flex;flex-direction:column;gap:2px;padding:18px 18px 16px;border-radius:var(--r-lg);background:var(--card);box-shadow:var(--shadow)}
 .box .head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 .box .ic{width:40px;height:40px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:19px;flex:none}
+.box .ic:has(img){background:#fff;border:1px solid var(--line)}
+.box .ic img{width:26px;height:26px;object-fit:contain;display:block}
+.box .ic.logo-ionos{background:#003d8f;overflow:hidden}
+.box .ic.logo-ionos img{width:100%;height:100%;object-fit:cover}
 .box .name{font-weight:700;font-size:15px}
 .box .total{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .box .unit{color:var(--muted);font-size:13px}
@@ -354,6 +358,11 @@ code{background:var(--soft);padding:2px 7px;border-radius:7px;font-size:14px}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ACCTS = [["gmail","Gmail","ti-brand-gmail"],["ionos","IONOS","ti-briefcase"],["outlook","Outlook","ti-brand-windows"]];
+const LOGOS = {
+  gmail: "https://www.gstatic.com/images/branding/product/2x/gmail_2020q4_48dp.png",
+  ionos: "https://www.ionos.co.uk/apple-touch-icon.png",
+  outlook: "https://res.cdn.office.net/assets/mail/pwa/v1/pngs/apple-touch-icon.png",
+};
 const IMPORTANT = "Important people", WORK = "Work contacts";
 
 // ---------- storage ----------
@@ -553,7 +562,7 @@ function renderOverview(){
     else if (key === "outlook" && status.outlook_connected) pill = `<span class="pill ok"><i class="ti ti-check"></i> Connected</span>`;
     const total = (c.binned || 0) + (c.filed || 0) + (c.flagged || 0);
     return `<div class="box">
-      <div class="head"><span class="ic"><i class="ti ${icon}"></i></span>${pill}</div>
+      <div class="head"><span class="ic logo-${key}"><img src="${LOGOS[key]}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<i class=&quot;ti ${icon}&quot;></i>'"></span>${pill}</div>
       <span class="name">${label}</span>
       <span class="total">${pretty(total)}</span>
       <span class="unit">${live ? "sorted" : "would sort"} since summary</span>
