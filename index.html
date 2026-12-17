@@ -167,6 +167,17 @@ button.row{width:100%;text-align:left;cursor:pointer;transition:background .15s}
 .mv{min-height:36px;max-width:220px;border-radius:var(--r-pill);border:1px solid var(--line);background:#fff;padding:0 12px;font-weight:600;font-size:13px;cursor:pointer}
 .srow .to{font-size:12px;font-weight:700;color:#9a4a1e;width:100%}
 @media(max-width:560px){.srow .acts{width:100%}.mv{flex:1;max-width:none}}
+.card-top{display:flex;align-items:center;gap:12px}
+.bulk{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;margin-top:12px;padding:10px 14px;border-radius:16px;background:var(--lime2)}
+.bulk .acts{display:flex;gap:8px;align-items:center}
+.srow .sel,.brow .sel{width:20px;height:20px;flex:none;accent-color:var(--ink)}
+.brow.picked{background:var(--lime2)}
+.brow.gone{opacity:.55}
+.tester{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;margin-top:14px;align-items:center}
+.tester .check{grid-column:1/-1}
+.tester .mv{min-height:48px;max-width:none}
+@media(max-width:720px){.tester{grid-template-columns:minmax(0,1fr)}}
+.hero.stopped{background:radial-gradient(circle at 80% 15%,#ffd2a8 0,transparent 45%),linear-gradient(140deg,#f0a25f,#e07b39 60%,#c35f22)}
 .mins{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:14px 0 14px}
 @media(max-width:1020px){.g-hero{grid-template-columns:minmax(0,1fr)}.g-2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.g-3{grid-template-columns:minmax(0,1fr)}}
@@ -237,6 +248,11 @@ button.row{width:100%;text-align:left;cursor:pointer;transition:background .15s}
             <div style="flex:1"><b id="modeName">Test mode</b><div class="sub" id="modeNote">Only reports what it would do</div></div>
             <button class="toggle" id="liveToggle" role="switch" aria-checked="false" aria-label="Live mode"></button>
           </div>
+          <div class="person" style="margin-top:12px">
+            <div class="avatar" style="background:var(--peach2)" aria-hidden="true"><i class="ti ti-clock-play" id="pauseIcon"></i></div>
+            <div style="flex:1"><b id="pauseName">Hourly runs on</b><div class="sub" id="pauseNote">Runs every hour at 17 past</div></div>
+            <button class="toggle" id="pauseToggle" role="switch" aria-checked="true" aria-label="Hourly runs"></button>
+          </div>
           <hr>
           <p class="eyebrow">Next run</p>
           <p style="margin:0;font-weight:600" id="nextRun">-</p>
@@ -284,6 +300,17 @@ button.row{width:100%;text-align:left;cursor:pointer;transition:background .15s}
         <div class="rows" id="unsubRows"></div>
       </div>
 
+      <div class="card" id="binnedCard" style="margin-top:18px" hidden>
+        <div class="card-top">
+          <h2 style="flex:1"><i class="ti ti-trash"></i> Recently binned</h2>
+          <button class="btn sm dark" id="restoreBtn" disabled><i class="ti ti-arrow-back-up"></i> Restore <span id="restoreCount"></span></button>
+        </div>
+        <p class="sub" id="binnedNote">Emails binned in the last 14 days. Tick any that shouldn't have been, then Restore to put them back in the inbox.</p>
+        <label class="check" style="margin-top:10px"><input type="checkbox" id="restoreKeep" checked> Also stop binning these senders (adds them to "Never touch")</label>
+        <div class="rows" id="binnedRows"></div>
+        <button class="btn sm" id="binnedMore" style="margin-top:12px" hidden>Show more</button>
+      </div>
+
       <div class="grid g-2 solo" id="bottomRow" style="margin-top:18px">
         <div class="card lime">
           <h2><i class="ti ti-clock-hour-4"></i> GitHub minutes this month</h2>
@@ -307,6 +334,17 @@ button.row{width:100%;text-align:left;cursor:pointer;transition:background .15s}
         <p class="eyebrow">Rules</p>
         <h1 class="title">What happens to each email</h1>
         <p class="sub">Checked top to bottom - the first rule that matches wins. Edit the lists, then save. Other details are edited in <a id="rulesLink" href="#" target="_blank" rel="noopener">rules.yaml on GitHub</a>.</p>
+      </div>
+      <div class="card lime" style="margin-top:18px">
+        <h2><i class="ti ti-test-pipe"></i> Try an email</h2>
+        <p class="sub">Type a sender and subject to see which rule would catch it. Uses your rules as they are on this page, including unsaved changes.</p>
+        <div class="tester">
+          <input type="text" id="tFrom" placeholder="From, e.g. Uber Eats &lt;ubereats@uber.com&gt;" aria-label="From">
+          <input type="text" id="tSubject" placeholder="Subject" aria-label="Subject">
+          <select class="mv" id="tAcct" aria-label="Mailbox"><option value="gmail">Gmail</option><option value="ionos">IONOS</option><option value="outlook">Outlook</option></select>
+          <label class="check" style="margin:0"><input type="checkbox" id="tUnsub"> Has an unsubscribe link (newsletter)</label>
+        </div>
+        <div class="row" id="tResult" style="margin-top:14px;background:rgba(255,255,255,.65)"><span class="tick"><i class="ti ti-arrow-right"></i></span><span class="grow">Type a sender to try it<small>Nothing is sent anywhere</small></span></div>
       </div>
       <div class="grid g-2" id="ruleCards" style="margin-top:18px"></div>
     </section>
@@ -382,6 +420,13 @@ button.row{width:100%;text-align:left;cursor:pointer;transition:background .15s}
       <button class="round" id="sClose" aria-label="Close"><i class="ti ti-x"></i></button>
     </div>
     <p class="sub" id="sNote" style="margin-top:12px"></p>
+    <div class="bulk" id="sBulk">
+      <label class="check" style="margin:0"><input type="checkbox" id="sAll"> <span id="sSelCount">Select all</span></label>
+      <span class="acts">
+        <button class="btn sm" id="sTickSel" disabled><i class="ti ti-check"></i> Tick</button>
+        <select class="mv" id="sMoveSel" aria-label="Move selected senders to" disabled><option value="">Move selected to...</option></select>
+      </span>
+    </div>
     <div class="rows" id="sRows"></div>
     <div class="sheet-foot"><span class="sub" id="sCount"></span><button class="btn dark" id="sDone">Done</button></div>
   </div>
@@ -414,6 +459,7 @@ let TOKEN = store.get("hub.token") || "";
 // ---------- demo mode (?demo): sample data, nothing sent anywhere ----------
 const DEMO = new URLSearchParams(location.search).has("demo");
 if (DEMO){ TOKEN = "demo"; }
+const DEMO_WF = { state: "active" };
 function demoResponse(path, opts){
   const now = Date.now(), iso = m => new Date(now - m * 60000).toISOString();
   const yaml = `settings:\n  live: false\nrules:\n  - name: Sorter's own summaries\n    match: { subject: ["Inbox sorter"] }\n    action: keep\n  - name: Important people\n    match: { from: ["sam@example.com", "Mum"] }\n    flag: true\n  - name: Work contacts\n    match: { from: ["example-client.co.uk"] }\n    accounts: [ionos]\n    action: keep\n  - name: GitHub notifications (PRs, issues, builds)\n    match: { from: ["notifications@github.com"] }\n    delete_after: 10m\n  - name: Receipts & orders\n    match:\n      subject: ["receipt", "invoice", "your order"]\n    move_to: Receipts\n  - name: Newsletters & promos\n    match: { has_unsubscribe: true }\n    move_to: Newsletters\n    delete_after: 14d\n`;
@@ -442,11 +488,19 @@ function demoResponse(path, opts){
       unsorted: [{ sender: "Alex Taylor <alex@client.example>", count: 3, account: "ionos", example: "Weekly report" }, { sender: "Bank <alerts@bank.example>", count: 2, account: "gmail", example: "Direct Debit set up" }],
       history: hist,
       unsubscribes: [{ sender: "deals@travel.example", status: "would", note: "Supports one-click - will unsubscribe once you go live", test: true },
-                     { sender: "hello@coffee.example", status: "manual", note: "No one-click unsubscribe - use the link in your weekly summary", test: true }] },
+                     { sender: "hello@coffee.example", status: "manual", note: "No one-click unsubscribe - use the link in your weekly summary", test: true }],
+      recent_binned_total: 4,
+      recent_binned: [
+        { id: "d1", when: iso(70), account: "gmail", from: "Example Shop <news@shop.example>", subject: "Last chance: 30% off everything", rule: "Newsletters & promos", restored: "" },
+        { id: "d2", when: iso(130), account: "ionos", from: "Alex Taylor <alex@client.example>", subject: "Project update - December", rule: "Newsletters & promos", restored: "" },
+        { id: "d3", when: iso(600), account: "gmail", from: "GitHub <notifications@github.com>", subject: "[inbox-sorter] Run failed", rule: "GitHub notifications (PRs, issues, builds)", restored: "done" },
+        { id: "d4", when: iso(1500), account: "outlook", from: "Travel Deals <deals@travel.example>", subject: "Flights from 19 pounds", rule: "Newsletters & promos", restored: "not_found" }] },
     rules: { content: btoa(yaml), sha: "demo" },
     runs: { workflow_runs: hist.slice(-12).reverse().map((h, i) => ({ id: h.run_id, status: "completed", conclusion: "success", event: i % 4 ? "schedule" : "workflow_dispatch",
       created_at: h.at, run_started_at: h.at, updated_at: new Date(new Date(h.at).getTime() + 24000).toISOString(), html_url: "https://github.com" })) },
   };
+  if (/workflows\/sort\.yml\/(enable|disable)$/.test(path)){ DEMO_WF.state = path.endsWith("enable") ? "active" : "disabled_manually"; return new Response(null, { status: 204 }); }
+  if (path.endsWith("/workflows/sort.yml")) return new Response(JSON.stringify({ state: DEMO_WF.state }), { status: 200 });
   const key = path.includes("status.json") ? "status.json" : path.includes("rules.yaml") ? "rules" : path.includes("/runs") ? "runs" : null;
   if (opts.method === "PUT"){ setTimeout(() => toast("Demo - nothing was saved"), 3400); return new Response(JSON.stringify({ content: { sha: "demo" } }), { status: 200 }); }
   if (opts.method && opts.method !== "GET") return new Response(null, { status: 204 });
@@ -501,8 +555,14 @@ async function monthMinutes(){
   }
   return { total, count };
 }
-async function dispatch(mode){
-  await gh(`/repos/${REPO}/actions/workflows/sort.yml/dispatches`, { method: "POST", body: JSON.stringify({ ref: "main", inputs: { mode } }) });
+async function dispatch(mode, extra = {}){
+  await gh(`/repos/${REPO}/actions/workflows/sort.yml/dispatches`, { method: "POST", body: JSON.stringify({ ref: "main", inputs: { mode, ...extra } }) });
+}
+async function getWorkflow(){
+  try{ return await (await gh(`/repos/${REPO}/actions/workflows/sort.yml`)).json(); }catch{ return null; }
+}
+async function setWorkflowEnabled(on){
+  await gh(`/repos/${REPO}/actions/workflows/sort.yml/${on ? "enable" : "disable"}`, { method: "PUT" });
 }
 
 // ---------- rules.yaml text edits (keep comments and layout) ----------
@@ -606,7 +666,11 @@ function moveSender(text, addr, target){
 
 // ---------- state ----------
 let status = null, rules = null, draft = null, runs = [];
+let workflow = null;                     // GitHub's view of sort.yml: state "active" or "disabled_manually"
 let sheetRule = null;                    // which "since the summary" row is open
+const sheetSel = new Set();              // senders ticked for a bulk action in the open list
+const restoreSel = new Set(), restorePending = new Set();
+let binnedLimit = 30;
 const reviewed = new Set(), moved = new Map();   // addr -> ok / target label, until saved or discarded
 
 // ---------- UI helpers ----------
@@ -643,7 +707,9 @@ function renderOverview(){
   $("modeName").textContent = live ? "Live" : "Test mode";
   $("modeNote").textContent = live ? "Moving, binning and flagging for real" : "Only reports what it would do";
   $("heroMode").textContent = live ? "Live" : "Test mode";
-  $("nextRun").textContent = nextRunText();
+  $("nextRun").textContent = isPaused() ? "Paused - switch Hourly runs back on to restart" : nextRunText();
+  renderPause();
+  renderBinned();
 
   const hero = $("hero");
   if (!status){
@@ -660,7 +726,15 @@ function renderOverview(){
   const bad = failing.length > 0;
   hero.classList.toggle("bad", bad);
   $("heroAge").textContent = "Updated " + ago(status.updated);
-  if (run.job_mode === "connect-outlook"){
+  const paused = isPaused(), quietHrs = hoursSinceLastRun();
+  hero.classList.toggle("stopped", !paused && quietHrs >= STOPPED_AFTER_HRS);
+  if (paused){
+    $("heroTitle").textContent = "Paused";
+    $("heroLede").textContent = "Hourly runs are switched off. Turn them back on with the Hourly runs switch.";
+  } else if (quietHrs >= STOPPED_AFTER_HRS){
+    $("heroTitle").textContent = "Stopped?";
+    $("heroLede").textContent = `No run for ${Math.floor(quietHrs)} hours, so the hourly timer isn't firing. Press Sort now, and check Runs.`;
+  } else if (run.job_mode === "connect-outlook"){
     $("heroTitle").textContent = run.outlook_connected_now ? "Outlook connected" : "Outlook sign-in";
     $("heroLede").textContent = run.outlook_connected_now ? "It will be sorted from the next run." : "The last run was an Outlook sign-in that didn't finish.";
   } else if (bad){
@@ -740,6 +814,76 @@ function renderOverview(){
   $("heroProbs").innerHTML = probs.length ? `<i class="ti ti-alert-triangle"></i> ${probs.length} problem${probs.length > 1 ? "s" : ""}` : `<i class="ti ti-check"></i> No problems`;
 }
 
+// ---------- schedule: stopped alarm + pause ----------
+const STOPPED_AFTER_HRS = 3;
+const isPaused = () => /^disabled/.test(workflow?.state || "");
+function hoursSinceLastRun(){
+  const times = [status?.updated, runs?.[0]?.created_at].filter(Boolean).map(t => new Date(t).getTime());
+  return times.length ? (Date.now() - Math.max(...times)) / 3600000 : 0;
+}
+function renderPause(){
+  const paused = isPaused(), known = !!workflow;
+  $("pauseToggle").setAttribute("aria-checked", String(!paused));
+  $("pauseToggle").disabled = !known;
+  $("pauseName").textContent = paused ? "Hourly runs paused" : "Hourly runs on";
+  $("pauseNote").textContent = !known ? "Couldn't check - refresh to try again" : paused ? "Nothing runs until you switch this back on" : "Runs every hour at 17 past";
+  $("pauseIcon").className = "ti " + (paused ? "ti-player-pause" : "ti-clock-play");
+}
+
+// ---------- recently binned + restore ----------
+const RESTORE_MAX = 25;
+const R = { done: ["ok", "ti-check", "Restored"], not_found: ["skip", "ti-search", "Not in Trash/Bin"], failed: ["bad", "ti-alert-triangle", "Restore failed"] };
+function renderBinned(){
+  const list = status?.recent_binned || [];
+  $("binnedCard").hidden = !list.length;
+  if (!list.length) return;
+  const total = status.recent_binned_total ?? list.length;
+  $("binnedNote").textContent = `${pretty(total)} email${total === 1 ? "" : "s"} binned in the last 14 days. Tick any that shouldn't have been, then Restore puts them back in the inbox (up to ${RESTORE_MAX} at a time).`
+    + (total > list.length ? ` Showing the newest ${list.length}.` : "");
+  $("binnedRows").innerHTML = list.slice(0, binnedLimit).map(b => {
+    const res = restorePending.has(b.id) && !b.restored ? ["warn", "ti-loader-2", "Restoring..."] : R[b.restored];
+    const dt = new Date(b.when), when = isNaN(dt) ? "" : dt.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    return `<label class="row brow${restoreSel.has(b.id) ? " picked" : ""}${b.restored === "done" ? " gone" : ""}">
+      <input type="checkbox" class="sel" data-b="${esc(b.id)}"${restoreSel.has(b.id) ? " checked" : ""}${res && b.restored !== "not_found" && b.restored !== "failed" ? " disabled" : ""} aria-label="Restore ${esc(senderName(b.from))}: ${esc(b.subject)}">
+      <span class="grow">${esc(senderName(b.from))}<small>${esc(b.subject)}</small><small>${esc(when)} &middot; ${esc(b.account)} &middot; ${esc(b.rule)}</small></span>
+      ${res ? `<span class="pill ${res[0]}"><i class="ti ${res[1]}"></i> ${res[2]}</span>` : ""}
+    </label>`;
+  }).join("");
+  $("binnedMore").hidden = list.length <= binnedLimit;
+  $("restoreCount").textContent = restoreSel.size ? `(${restoreSel.size})` : "";
+  $("restoreBtn").disabled = !restoreSel.size;
+}
+
+// ---------- rule tester: same matching as the sorter (first match wins) ----------
+function whichRule(text, { account, from, subject, unsub }){
+  const f = from.toLowerCase(), s = subject.toLowerCase();
+  const list = parsedRules(text);
+  for (let i = 0; i < list.length; i++){
+    const r = list[i], m = r.match || {};
+    if (r.accounts?.length && !r.accounts.map(String).map(a => a.toLowerCase()).includes(account)) continue;
+    let tests = 0, ok = true;
+    if (m.from !== undefined){ tests++; const l = (m.from || []).map(x => String(x).toLowerCase()); ok = ok && l.length > 0 && l.some(x => f.includes(x)); }
+    if (m.subject !== undefined){ tests++; const l = (m.subject || []).map(x => String(x).toLowerCase()); ok = ok && l.length > 0 && l.some(x => s.includes(x)); }
+    if (m.has_unsubscribe !== undefined){ tests++; ok = ok && !!m.has_unsubscribe === unsub; }
+    if (tests && ok) return { i, r };
+  }
+  return null;
+}
+function renderTester(){
+  const from = $("tFrom").value.trim(), subject = $("tSubject").value.trim();
+  const out = $("tResult");
+  if (!from && !subject){ out.innerHTML = `<span class="tick"><i class="ti ti-arrow-right"></i></span><span class="grow">Type a sender to try it<small>Nothing is sent anywhere</small></span>`; return; }
+  if (!draft){ out.innerHTML = `<span class="grow">Rules haven't loaded yet</span>`; return; }
+  const hit = whichRule(draft, { account: $("tAcct").value, from, subject, unsub: $("tUnsub").checked });
+  const live = isLive(draft);
+  if (!hit){
+    out.innerHTML = `<span class="tick"><i class="ti ti-mail"></i></span><span class="grow">No rule matches - left alone in the inbox<small style="white-space:normal">It would show under "Senders with no rule yet" so you can pick one.</small></span>`;
+    return;
+  }
+  const s = ruleSentence(hit.r);
+  out.innerHTML = `<span class="tick ok"><i class="ti ti-check"></i></span><span class="grow">Rule ${hit.i + 1}: ${esc(hit.r.name)}<small style="white-space:normal">${esc(s.what || "Matched")}${live ? "" : " - in test mode it only reports this"}</small></span>`;
+}
+
 // ---------- render: rules ----------
 function ruleSentence(r){
   const parts = [], m = r.match || {};
@@ -775,11 +919,12 @@ function renderRules(){
   }).join("");
   const dirty = rules && draft !== rules.text;
   $("saveBar").classList.toggle("on", !!dirty);
+  renderTester();
 }
 // ---------- the "every sender" pop-up ----------
 function openSheet(ri){
   const r = status?.since_summary?.rules?.[ri]; if (!r) return;
-  sheetRule = r;
+  sheetRule = r; sheetSel.clear();
   const icons = { binned: "ti-trash", filed: "ti-folder", flagged: "ti-star" };
   $("sIcon").innerHTML = `<i class="ti ${icons[r.action] || "ti-check"}"></i>`;
   $("sEyebrow").textContent = `${pretty(r.total)} emails ${r.action}`;
@@ -801,6 +946,7 @@ function renderSheet(){
     const addr = senderKey(s.sender), m = moved.get(addr), ok = reviewed.has(addr);
     const optHtml = opts.filter(o => o.value !== r.rule).map(o => `<option value="${esc(o.value)}"${m?.value === o.value ? " selected" : ""}>${esc(o.label)}</option>`).join("");
     return `<div class="row srow${m ? " moved" : ok ? " ok-done" : ""}" data-i="${i}">
+      <input type="checkbox" class="sel" data-sel="${i}"${sheetSel.has(addr) ? " checked" : ""} aria-label="Select ${esc(senderName(s.sender))}">
       <span class="grow">${esc(senderName(s.sender))}<small>${esc(addr)} &middot; ${pretty(s.count)} email${s.count === 1 ? "" : "s"}</small>${s.example ? `<small class="ex">"${esc(s.example)}"</small>` : ""}</span>
       <span class="acts">
         <button class="btn sm fine" data-ok="${i}" title="Looks right" aria-label="${esc(senderName(s.sender))} looks right" aria-pressed="${ok}"><i class="ti ti-check"></i></button>
@@ -811,6 +957,14 @@ function renderSheet(){
       ${m ? `<span class="to"><i class="ti ti-arrow-right"></i> ${esc(m.label)}</span>` : ""}
     </div>`;
   }).join("") : `<p class="empty">No senders listed yet.</p>`;
+  const addrs = list.map(s => senderKey(s.sender)), nSel = addrs.filter(a => sheetSel.has(a)).length;
+  $("sBulk").hidden = !shown;
+  $("sAll").checked = shown > 0 && nSel === shown;
+  $("sAll").indeterminate = nSel > 0 && nSel < shown;
+  $("sSelCount").textContent = nSel ? `${nSel} selected` : "Select all";
+  $("sTickSel").disabled = !nSel;
+  $("sMoveSel").disabled = !nSel || !rules;
+  $("sMoveSel").innerHTML = `<option value="">Move ${nSel || ""} selected to...</option>` + opts.filter(o => o.value !== r.rule).map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join("");
   const nMoved = moved.size, nOk = reviewed.size;
   $("sCount").textContent = nMoved || nOk ? `${nOk} ticked, ${nMoved} moved${nMoved ? " - press Save after closing" : ""}` : "";
 }
@@ -860,8 +1014,8 @@ function route(){
 async function loadAll(){
   if (!TOKEN) return route();
   try{
-    const [s, r, rn] = await Promise.all([getStatus(), getRules(), getRuns()]);
-    status = s; rules = r; runs = rn;
+    const [s, r, rn, wf] = await Promise.all([getStatus(), getRules(), getRuns(), getWorkflow()]);
+    status = s; rules = r; runs = rn; workflow = wf;
     if (draft == null || draft === undefined) draft = r.text;
     renderOverview(); renderRules(); renderRuns();
   }catch(e){
@@ -929,6 +1083,56 @@ $("liveToggle").addEventListener("click", async () => {
   }catch(e){ toast("Couldn't save: " + e.message); }
 });
 
+$("pauseToggle").addEventListener("click", async () => {
+  if (!workflow) return;
+  const pause = !isPaused();
+  const ok = await ask(pause ? "Pause hourly runs?" : "Turn hourly runs back on?",
+    pause ? "Nothing runs until you switch this back on - not even <b>Sort now</b> or Restore. Your rules and settings stay as they are." : "The sorter runs again every hour at 17 past.",
+    pause ? "Pause" : "Turn on");
+  if (!ok) return;
+  try{
+    await setWorkflowEnabled(!pause);
+    workflow = (await getWorkflow()) || { state: pause ? "disabled_manually" : "active" };
+    renderOverview(); toast(pause ? "Paused" : "Hourly runs back on");
+  }catch(e){ toast("Couldn't change it: " + e.message + (e.status === 403 ? " - the key needs Actions: Read and write" : "")); }
+});
+
+$("binnedRows").addEventListener("change", e => {
+  const c = e.target.closest("[data-b]"); if (!c) return;
+  if (c.checked && restoreSel.size >= RESTORE_MAX){ c.checked = false; return toast(`Up to ${RESTORE_MAX} at a time`); }
+  c.checked ? restoreSel.add(c.dataset.b) : restoreSel.delete(c.dataset.b);
+  renderBinned();
+});
+$("binnedMore").addEventListener("click", () => { binnedLimit += 50; renderBinned(); });
+$("restoreBtn").addEventListener("click", async () => {
+  const items = (status?.recent_binned || []).filter(b => restoreSel.has(b.id));
+  if (!items.length) return;
+  if (isPaused()) return toast("Hourly runs are paused - switch them back on first");
+  const keep = $("restoreKeep").checked;
+  const senders = [...new Set(items.map(b => senderKey(b.from)))];
+  const ok = await ask(`Restore ${items.length} email${items.length === 1 ? "" : "s"}?`,
+    `Moves ${items.length === 1 ? "it" : "them"} from Trash/Bin back to the inbox. Takes about a minute.`
+    + (keep ? `<br><br>Also adds ${senders.length === 1 ? esc(senders[0]) : senders.length + " senders"} to <b>Never touch</b> - press Save afterwards to keep that.` : ""),
+    "Restore");
+  if (!ok) return;
+  const btn = $("restoreBtn"); btn.disabled = true;
+  try{
+    await dispatch("restore", { restore: JSON.stringify(items.map(({ id, account, from, subject, when }) => ({ id, account, from, subject, when }))) });
+    items.forEach(b => restorePending.add(b.id)); restoreSel.clear();
+    if (keep && rules){
+      let n = 0;
+      for (const a of senders){ try{ applyMove(a, "__keep"); n++; }catch{} }
+      renderRules();
+      toast(`Restoring - ${n} sender${n === 1 ? "" : "s"} added to Never touch, press Save at the bottom`);
+    } else toast("Restoring - it shows here in a minute or two");
+    renderBinned();
+    setTimeout(async () => { try{ runs = await getRuns(); renderRuns(); }catch{} }, 5000);
+  }catch(e){ toast("Couldn't start it: " + e.message); btn.disabled = false; }
+});
+
+["tFrom", "tSubject"].forEach(id => $(id).addEventListener("input", renderTester));
+["tAcct", "tUnsub"].forEach(id => $(id).addEventListener("change", renderTester));
+
 $("unsortedRows").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || !status) return;
   const u = status.unsorted[+(b.dataset.imp ?? b.dataset.work)]; if (!u) return;
@@ -953,20 +1157,53 @@ $("sRows").addEventListener("click", e => {
 $("sRows").addEventListener("change", e => {
   const sel = e.target.closest("[data-mv]"); if (!sel || !sheetRule) return;
   if (!rules){ toast("Rules haven't loaded yet"); return; }
-  const s = (sheetRule.senders || sheetRule.top)[+sel.dataset.mv], addr = senderKey(s.sender), target = sel.value;
+  const s = (sheetRule.senders || sheetRule.top)[+sel.dataset.mv], target = sel.value;
   try{
-    const had = moved.get(addr)?.had ?? parsedRules(draft).filter(r => fromsOf(r).some(f => f.toLowerCase() === addr)).map(r => r.name);
-    draft = moveSender(draft, addr, target || null);
-    if (target){
-      moved.set(addr, { value: target, had, label: moveTargets(draft).find(o => o.value === target)?.label || target });
-      reviewed.delete(addr);
-      toast(`${senderName(s.sender)} will be moved - press Save when you're done`);
-    } else {
-      for (const name of had){ const r = parsedRules(draft).find(x => x.name === name); if (r && fromLineIndex(draft, name) >= 0) draft = setFromList(draft, name, [...fromsOf(r), addr]); }
-      moved.delete(addr); toast("Put back");
-    }
+    applyMove(senderKey(s.sender), target);
+    toast(target ? `${senderName(s.sender)} will be moved - press Save when you're done` : "Put back");
   }catch(err){ toast("Couldn't do that: " + err.message); }
   renderRules(); renderSheet();
+});
+// move one sender in the draft (target "" = undo), remembering where it was so undo can put it back
+function applyMove(addr, target){
+  const had = moved.get(addr)?.had ?? parsedRules(draft).filter(r => fromsOf(r).some(f => f.toLowerCase() === addr)).map(r => r.name);
+  draft = moveSender(draft, addr, target || null);
+  if (target){
+    moved.set(addr, { value: target, had, label: moveTargets(draft).find(o => o.value === target)?.label || target });
+    reviewed.delete(addr);
+  } else {
+    for (const name of had){ const r = parsedRules(draft).find(x => x.name === name); if (r && fromLineIndex(draft, name) >= 0) draft = setFromList(draft, name, [...fromsOf(r), addr]); }
+    moved.delete(addr);
+  }
+}
+// ---------- bulk actions in the sender list ----------
+const sheetAddrs = () => (sheetRule?.senders || sheetRule?.top || []).map(s => senderKey(s.sender));
+$("sRows").addEventListener("change", e => {
+  const c = e.target.closest("[data-sel]"); if (!c || !sheetRule) return;
+  const addr = sheetAddrs()[+c.dataset.sel];
+  c.checked ? sheetSel.add(addr) : sheetSel.delete(addr);
+  renderSheet();
+});
+$("sAll").addEventListener("change", e => {
+  const all = sheetAddrs();
+  if (e.target.checked) all.forEach(a => sheetSel.add(a)); else all.forEach(a => sheetSel.delete(a));
+  renderSheet();
+});
+$("sTickSel").addEventListener("click", () => {
+  const sel = sheetAddrs().filter(a => sheetSel.has(a) && !moved.has(a));
+  sel.forEach(a => reviewed.add(a)); sheetSel.clear(); renderSheet();
+  toast(`${sel.length} ticked`);
+});
+$("sMoveSel").addEventListener("change", async e => {
+  const target = e.target.value; if (!target || !sheetRule || !rules) return;
+  const sel = sheetAddrs().filter(a => sheetSel.has(a));
+  const label = moveTargets(draft).find(o => o.value === target)?.label || target;
+  if (sel.length > 5 && !await ask(`Move ${sel.length} senders?`, `All ${sel.length} will go to <b>${esc(label)}</b>. Nothing changes until you press Save, and each one can still be undone from its own menu.`, "Move them")){ renderSheet(); return; }
+  let n = 0;
+  try{ for (const a of sel){ applyMove(a, target); n++; } }
+  catch(err){ toast(`Moved ${n}, then couldn't: ${err.message}`); }
+  sheetSel.clear(); renderRules(); renderSheet();
+  if (n === sel.length) toast(`${n} sender${n === 1 ? "" : "s"} will be moved - press Save when you're done`);
 });
 
 $("ruleCards").addEventListener("click", e => {
