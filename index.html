@@ -152,6 +152,21 @@ code{background:var(--soft);padding:2px 7px;border-radius:7px;font-size:14px}
 .dots i.ok{background:#8fcf4a}.dots i.bad{background:var(--red)}
 .connect{max-width:640px;margin:0 auto}
 .g-2.solo{grid-template-columns:minmax(0,1fr)}
+button.row{width:100%;text-align:left;cursor:pointer;transition:background .15s}button.row:hover{background:#ebebe6}
+.modal .card.sheet{max-width:760px;max-height:min(88vh,920px);display:flex;flex-direction:column;padding:24px}
+.sheet-head{display:flex;align-items:center;gap:12px}
+#sRows{overflow:auto;flex:1;min-height:120px;padding-right:4px;overscroll-behavior:contain}
+.sheet-foot{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.srow{flex-wrap:wrap;row-gap:8px}
+.srow small.ex{font-style:italic}
+.srow .acts{display:flex;align-items:center;gap:8px;margin-left:auto}
+.srow .fine{width:36px;padding:0;background:#fff}
+.srow.ok-done{background:var(--lime2)}
+.srow.ok-done .fine{background:var(--lime)}
+.srow.moved{background:var(--peach2)}
+.mv{min-height:36px;max-width:220px;border-radius:var(--r-pill);border:1px solid var(--line);background:#fff;padding:0 12px;font-weight:600;font-size:13px;cursor:pointer}
+.srow .to{font-size:12px;font-weight:700;color:#9a4a1e;width:100%}
+@media(max-width:560px){.srow .acts{width:100%}.mv{flex:1;max-width:none}}
 .mins{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:14px 0 14px}
 @media(max-width:1020px){.g-hero{grid-template-columns:minmax(0,1fr)}.g-2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.g-3{grid-template-columns:minmax(0,1fr)}}
@@ -164,6 +179,8 @@ code{background:var(--soft);padding:2px 7px;border-radius:7px;font-size:14px}
   .frame{padding:10px;border-radius:28px}
   .card{padding:20px}
   .btns{grid-template-columns:minmax(0,1fr)}
+  .savebar{bottom:86px}
+  .modal .card.sheet{padding:18px;max-height:92vh}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -286,13 +303,6 @@ code{background:var(--soft);padding:2px 7px;border-radius:7px;font-size:14px}
         <p class="sub">Checked top to bottom - the first rule that matches wins. Edit the lists, then save. Other details are edited in <a id="rulesLink" href="#" target="_blank" rel="noopener">rules.yaml on GitHub</a>.</p>
       </div>
       <div class="grid g-2" id="ruleCards" style="margin-top:18px"></div>
-      <div class="savebar" id="saveBar">
-        <div class="feedback" style="flex:1">
-          <i class="ti ti-pencil"></i> <span id="saveText">Unsaved changes</span>
-          <button class="btn sm" id="discardBtn" style="margin-left:auto;background:rgba(255,255,255,.6)">Discard</button>
-          <button class="btn sm dark" id="saveBtn">Save to GitHub</button>
-        </div>
-      </div>
     </section>
 
     <!-- runs -->
@@ -340,6 +350,14 @@ code{background:var(--soft);padding:2px 7px;border-radius:7px;font-size:14px}
         </div>
       </div>
     </section>
+
+    <div class="savebar" id="saveBar">
+      <div class="feedback" style="flex:1">
+        <i class="ti ti-pencil"></i> <span id="saveText">Unsaved changes</span>
+        <button class="btn sm" id="discardBtn" style="margin-left:auto;background:rgba(255,255,255,.6)">Discard</button>
+        <button class="btn sm dark" id="saveBtn">Save to GitHub</button>
+      </div>
+    </div>
   </main>
 </div>
 
@@ -348,6 +366,18 @@ code{background:var(--soft);padding:2px 7px;border-radius:7px;font-size:14px}
     <h2 id="mTitle"></h2>
     <div id="mBody" class="sub" style="font-size:15px;color:var(--ink)"></div>
     <div class="acts"><button class="btn" id="mCancel">Cancel</button><button class="btn dark" id="mOk">OK</button></div>
+  </div>
+</div>
+<div class="modal" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle">
+  <div class="card sheet">
+    <div class="sheet-head">
+      <span class="avatar" id="sIcon" aria-hidden="true"></span>
+      <div style="flex:1"><p class="eyebrow" id="sEyebrow" style="margin:0"></p><h2 id="sTitle" style="margin:0"></h2></div>
+      <button class="round" id="sClose" aria-label="Close"><i class="ti ti-x"></i></button>
+    </div>
+    <p class="sub" id="sNote" style="margin-top:12px"></p>
+    <div class="rows" id="sRows"></div>
+    <div class="sheet-foot"><span class="sub" id="sCount"></span><button class="btn dark" id="sDone">Done</button></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -388,9 +418,21 @@ function demoResponse(path, opts){
       run: { id: "1039", job_mode: "sort", mode: "test", outcome: "success", sorting_seconds: 6, summary_sent: false,
         accounts: [{ name: "gmail", status: "ok", actions: 9 }, { name: "ionos", status: "ok", actions: 2 }, { name: "outlook", status: "ok", actions: 4 }] },
       since_summary: { accounts: { gmail: { binned: 91, filed: 117, flagged: 2 }, ionos: { binned: 18, filed: 35, flagged: 0 }, outlook: { binned: 6, filed: 12, flagged: 1 } },
-        rules: [{ rule: "Newsletters & promos", action: "binned", total: 109, top: [{ sender: "Example Shop <news@shop.example>", count: 24 }, { sender: "Photo Books <hi@photos.example>", count: 14 }] },
-                { rule: "Newsletters & promos", action: "filed", total: 105, top: [{ sender: "Gym <info@gym.example>", count: 31 }] },
-                { rule: "Receipts & orders", action: "filed", total: 47, top: [{ sender: "Grocer <orders@grocer.example>", count: 7 }] }] },
+        rules: [
+          { rule: "Newsletters & promos", action: "binned", total: 109, sender_count: 6, senders: [
+            { sender: "Example Shop <news@shop.example>", count: 41, example: "Last chance: 30% off everything" },
+            { sender: "Photo Books <hi@photos.example>", count: 24, example: "Your memories, beautifully printed" },
+            { sender: "Coffee Club <hello@coffee.example>", count: 18, example: "New beans just landed" },
+            { sender: "Alex Taylor <alex@client.example>", count: 2, example: "Project update - December" },
+            { sender: "Travel Deals <deals@travel.example>", count: 15, example: "Flights from 19 pounds" },
+            { sender: "Bank <alerts@bank.example>", count: 9, example: "Your monthly statement is ready" }] },
+          { rule: "Newsletters & promos", action: "filed", total: 105, sender_count: 3, senders: [
+            { sender: "Gym <info@gym.example>", count: 52, example: "Class timetable for next week" },
+            { sender: "Local Council <news@council.example>", count: 31, example: "Bin collection changes" },
+            { sender: "Sam <sam@example.com>", count: 22, example: "Photos from Saturday" }] },
+          { rule: "Receipts & orders", action: "filed", total: 47, sender_count: 2, senders: [
+            { sender: "Grocer <orders@grocer.example>", count: 30, example: "Your order has been dispatched" },
+            { sender: "Shop <receipts@shop.example>", count: 17, example: "Receipt for your purchase" }] }] },
       unsorted: [{ sender: "Alex Taylor <alex@client.example>", count: 3, account: "ionos", example: "Weekly report" }, { sender: "Bank <alerts@bank.example>", count: 2, account: "gmail", example: "Direct Debit set up" }],
       history: hist },
     rules: { content: btoa(yaml), sha: "demo" },
@@ -481,8 +523,81 @@ function setLive(text, on){
   return text.replace(/^(\s*live:\s*)(true|false)\b/m, `$1${on}`);
 }
 
+// ---------- moving a sender to another category ----------
+// Exact addresses the user picks go into "... (picked by you)" rules placed at the top of the list
+// (under "Sorter's own summaries"), so they win over the broader rules below. A plain sender list
+// like Important people is edited directly when no rule above it would catch the sender first.
+const PICKED = " (picked by you)";
+const PICKED_NOTE = "  # Picked by you in the Inbox hub: exact addresses that win over the rules below.";
+const SPECIAL = {
+  "__bin": { label: "Bin it (binned after 10 minutes)", name: "Bin", rule: { delete_after: "10m" } },
+  "__keep": { label: "Never touch (left in the inbox)", name: "Never touch", rule: { action: "keep" } },
+};
+const senderKey = s => (String(s).match(/<([^>]+)>/)?.[1] || String(s)).trim().toLowerCase();
+const senderName = s => String(s).replace(/<.*>/, "").replace(/"/g, "").trim() || senderKey(s);
+const parsedRules = text => { try{ return (jsyaml.load(text) || {}).rules || []; }catch{ return []; } };
+const isPicked = r => String(r.name).endsWith(PICKED);
+const fromOnly = r => { const m = r.match || {}; return Object.keys(m).length === 1 && Array.isArray(m.from); };
+const fromsOf = r => (r.match?.from || []).map(String);
+
+function moveTargets(text){
+  const out = parsedRules(text)
+    .filter(r => !isPicked(r) && !(r.action === "keep" && !r.match?.from))   // not "Sorter's own summaries"
+    .map(r => ({ value: r.name, label: `${r.name} - ${ruleSentence(r).what.toLowerCase()}${r.accounts?.length ? " (" + r.accounts.join(", ") + " only)" : ""}` }));
+  return [...out, ...Object.entries(SPECIAL).map(([value, s]) => ({ value, label: s.label }))];
+}
+function pickedRuleLines(name, r){
+  const out = [`  - name: ${name}`, `    match: { from: [] }`];
+  if (r.accounts?.length) out.push(`    accounts: [${r.accounts.join(", ")}]`);
+  if (r.flag) out.push(`    flag: true`);
+  if (r.action === "keep") out.push(`    action: keep`);
+  if (r.move_to) out.push(`    move_to: ${r.move_to}`);
+  if (r.delete_after) out.push(`    delete_after: ${r.delete_after}`);
+  return out;
+}
+function ensurePickedRule(text, name, r){
+  if (ruleLines(text, name)) return text;
+  const lines = text.split("\n");
+  const rulesAt = lines.findIndex(l => /^rules:\s*(#.*)?$/.test(l));
+  if (rulesAt < 0) throw new Error("Couldn't find rules: in rules.yaml");
+  // first rule that is neither "keep, matched by subject" (the sorter's own emails) nor already picked
+  const list = parsedRules(text);
+  const first = list.find(x => !isPicked(x) && !(x.action === "keep" && !x.match?.from));
+  let at = first ? lines.findIndex((l, i) => i > rulesAt && l.trim() === `- name: ${first.name}`) : lines.length;
+  if (at < 0) at = lines.length;
+  while (at - 1 > rulesAt && /^\s*#/.test(lines[at - 1])) at--;   // keep that rule's own comments with it
+  const block = [...(text.includes(PICKED_NOTE.trim()) ? [] : [PICKED_NOTE]), ...pickedRuleLines(name, r), ""];
+  lines.splice(at, 0, ...block);
+  return lines.join("\n");
+}
+function moveSender(text, addr, target){
+  addr = addr.toLowerCase();
+  // 1. take this exact address out of every sender list it was put in by hand
+  for (const r of parsedRules(text)){
+    const from = fromsOf(r);
+    if (from.some(f => f.toLowerCase() === addr) && fromLineIndex(text, r.name) >= 0)
+      text = setFromList(text, r.name, from.filter(f => f.toLowerCase() !== addr));
+  }
+  if (!target) return text;   // "leave it where it was"
+  const all = parsedRules(text), t = all.find(r => r.name === target);
+  // 2. a plain sender list with nothing above it that would catch this address: add it there
+  if (t && fromOnly(t) && fromLineIndex(text, t.name) >= 0){
+    const above = all.slice(0, all.indexOf(t)).some(r => !isPicked(r) && fromsOf(r).some(f => addr.includes(f.toLowerCase())));
+    if (!above) return setFromList(text, t.name, [...fromsOf(t), addr]);
+  }
+  // 3. otherwise a "picked by you" rule at the top that does the same thing
+  const spec = t ? { name: t.name, rule: t } : SPECIAL[target];
+  if (!spec) throw new Error(`No rule called "${target}"`);
+  const name = spec.name.replace(/\s*\(picked by you\)$/, "") + PICKED;
+  text = ensurePickedRule(text, name, spec.rule);
+  const pr = parsedRules(text).find(r => r.name === name);
+  return setFromList(text, name, [...fromsOf(pr), addr]);
+}
+
 // ---------- state ----------
 let status = null, rules = null, draft = null, runs = [];
+let sheetRule = null;                    // which "since the summary" row is open
+const reviewed = new Set(), moved = new Map();   // addr -> ok / target label, until saved or discarded
 
 // ---------- UI helpers ----------
 let toastT;
@@ -576,10 +691,10 @@ function renderOverview(){
 
   const rs = status.since_summary?.rules || [];
   const verb = { binned: "ti-trash", filed: "ti-folder", flagged: "ti-star" };
-  $("sinceNote").textContent = `What the sorter ${live ? "did" : "would do"} since the last daily email${status.last_summary_date ? " (" + status.last_summary_date + ")" : ""}.`;
-  $("sinceRows").innerHTML = rs.length ? rs.map(r => `<div class="row"><span class="tick t-${esc(r.action)}"><i class="ti ${verb[r.action] || "ti-check"}"></i></span>
+  $("sinceNote").textContent = `What the sorter ${live ? "did" : "would do"} since the last daily email${status.last_summary_date ? " (" + status.last_summary_date + ")" : ""}. Tap a row to check every sender.`;
+  $("sinceRows").innerHTML = rs.length ? rs.map((r, ri) => `<button class="row" data-ri="${ri}" aria-label="See every sender: ${esc(r.rule)}, ${esc(r.action)}"><span class="tick t-${esc(r.action)}"><i class="ti ${verb[r.action] || "ti-check"}"></i></span>
     <span class="grow">${esc(r.rule)}<small>${esc(r.top.map(t => t.sender.replace(/<.*>/, "").replace(/"/g, "").trim() || t.sender).slice(0, 3).join(", "))}</small></span>
-    <span class="r"><b>${pretty(r.total)}</b>${esc(r.action)}</span></div>`).join("") : `<p class="empty">All quiet since the last summary.</p>`;
+    <span class="r"><b>${pretty(r.total)}</b>${esc(r.action)}</span><i class="ti ti-chevron-right chev"></i></button>`).join("") : `<p class="empty">All quiet since the last summary.</p>`;
 
   const un = status.unsorted || [];
   $("unsortedRows").innerHTML = un.length ? un.slice(0, 12).map((u, i) => `<div class="row">
@@ -635,6 +750,45 @@ function renderRules(){
   const dirty = rules && draft !== rules.text;
   $("saveBar").classList.toggle("on", !!dirty);
 }
+// ---------- the "every sender" pop-up ----------
+function openSheet(ri){
+  const r = status?.since_summary?.rules?.[ri]; if (!r) return;
+  sheetRule = r;
+  const icons = { binned: "ti-trash", filed: "ti-folder", flagged: "ti-star" };
+  $("sIcon").innerHTML = `<i class="ti ${icons[r.action] || "ti-check"}"></i>`;
+  $("sEyebrow").textContent = `${pretty(r.total)} emails ${r.action}`;
+  $("sTitle").textContent = r.rule;
+  renderSheet();
+  $("sheet").classList.add("on");
+  $("sClose").focus();
+}
+function closeSheet(){ $("sheet").classList.remove("on"); sheetRule = null; }
+function renderSheet(){
+  const r = sheetRule; if (!r) return;
+  const list = r.senders || r.top || [], shown = list.length, all = r.sender_count ?? shown;
+  const live = rules ? isLive(rules.text) : false;
+  $("sNote").textContent = (r.senders ? "" : "This list is short because the sorter hasn't run since the hub was updated. ")
+    + `Tick the ones that ${live ? "are" : "would be"} right, or move a sender somewhere else. Nothing changes until you press Save.`
+    + (all > shown ? ` Showing the top ${shown} of ${pretty(all)} senders.` : "");
+  const opts = rules ? moveTargets(draft) : [];
+  $("sRows").innerHTML = shown ? list.map((s, i) => {
+    const addr = senderKey(s.sender), m = moved.get(addr), ok = reviewed.has(addr);
+    const optHtml = opts.filter(o => o.value !== r.rule).map(o => `<option value="${esc(o.value)}"${m?.value === o.value ? " selected" : ""}>${esc(o.label)}</option>`).join("");
+    return `<div class="row srow${m ? " moved" : ok ? " ok-done" : ""}" data-i="${i}">
+      <span class="grow">${esc(senderName(s.sender))}<small>${esc(addr)} &middot; ${pretty(s.count)} email${s.count === 1 ? "" : "s"}</small>${s.example ? `<small class="ex">"${esc(s.example)}"</small>` : ""}</span>
+      <span class="acts">
+        <button class="btn sm fine" data-ok="${i}" title="Looks right" aria-label="${esc(senderName(s.sender))} looks right" aria-pressed="${ok}"><i class="ti ti-check"></i></button>
+        <select class="mv" data-mv="${i}" aria-label="Move ${esc(senderName(s.sender))} to">
+          <option value="">${m ? "Undo - put it back" : "Move to..."}</option>${optHtml}
+        </select>
+      </span>
+      ${m ? `<span class="to"><i class="ti ti-arrow-right"></i> ${esc(m.label)}</span>` : ""}
+    </div>`;
+  }).join("") : `<p class="empty">No senders listed yet.</p>`;
+  const nMoved = moved.size, nOk = reviewed.size;
+  $("sCount").textContent = nMoved || nOk ? `${nOk} ticked, ${nMoved} moved${nMoved ? " - press Save after closing" : ""}` : "";
+}
+
 function editList(name, fn){
   let list = [];
   try{ list = ((jsyaml.load(draft) || {}).rules || []).find(r => r.name === name)?.match?.from || []; }catch{}
@@ -753,8 +907,40 @@ $("unsortedRows").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || !status) return;
   const u = status.unsorted[+(b.dataset.imp ?? b.dataset.work)]; if (!u) return;
   const addr = (u.sender.match(/<([^>]+)>/)?.[1] || u.sender).trim().toLowerCase();
-  if (b.dataset.imp != null){ editList(IMPORTANT, l => l.includes(addr) ? l : [...l, addr]); toast(`${addr} added to Important people - save on the Rules page`); }
-  else { const dom = addr.includes("@") ? addr.split("@")[1] : addr; editList(WORK, l => l.includes(dom) ? l : [...l, dom]); toast(`${dom} added to Work contacts - save on the Rules page`); }
+  if (b.dataset.imp != null){ editList(IMPORTANT, l => l.includes(addr) ? l : [...l, addr]); toast(`${addr} added to Important people - press Save at the bottom`); }
+  else { const dom = addr.includes("@") ? addr.split("@")[1] : addr; editList(WORK, l => l.includes(dom) ? l : [...l, dom]); toast(`${dom} added to Work contacts - press Save at the bottom`); }
+});
+
+$("sinceRows").addEventListener("click", e => {
+  const b = e.target.closest("[data-ri]"); if (b) openSheet(+b.dataset.ri);
+});
+$("sClose").addEventListener("click", closeSheet);
+$("sDone").addEventListener("click", closeSheet);
+$("sheet").addEventListener("click", e => { if (e.target === $("sheet")) closeSheet(); });
+$("sRows").addEventListener("click", e => {
+  const b = e.target.closest("[data-ok]"); if (!b || !sheetRule) return;
+  const s = (sheetRule.senders || sheetRule.top)[+b.dataset.ok], addr = senderKey(s.sender);
+  if (moved.has(addr)) return toast("Undo the move first (in its menu)");
+  reviewed.has(addr) ? reviewed.delete(addr) : reviewed.add(addr);
+  renderSheet();
+});
+$("sRows").addEventListener("change", e => {
+  const sel = e.target.closest("[data-mv]"); if (!sel || !sheetRule) return;
+  if (!rules){ toast("Rules haven't loaded yet"); return; }
+  const s = (sheetRule.senders || sheetRule.top)[+sel.dataset.mv], addr = senderKey(s.sender), target = sel.value;
+  try{
+    const had = moved.get(addr)?.had ?? parsedRules(draft).filter(r => fromsOf(r).some(f => f.toLowerCase() === addr)).map(r => r.name);
+    draft = moveSender(draft, addr, target || null);
+    if (target){
+      moved.set(addr, { value: target, had, label: moveTargets(draft).find(o => o.value === target)?.label || target });
+      reviewed.delete(addr);
+      toast(`${senderName(s.sender)} will be moved - press Save when you're done`);
+    } else {
+      for (const name of had){ const r = parsedRules(draft).find(x => x.name === name); if (r && fromLineIndex(draft, name) >= 0) draft = setFromList(draft, name, [...fromsOf(r), addr]); }
+      moved.delete(addr); toast("Put back");
+    }
+  }catch(err){ toast("Couldn't do that: " + err.message); }
+  renderRules(); renderSheet();
 });
 
 $("ruleCards").addEventListener("click", e => {
@@ -767,14 +953,14 @@ $("ruleCards").addEventListener("submit", e => {
   if (!v){ inp.focus(); return; }
   editList(f.dataset.add, l => l.includes(v) ? l : [...l, v]);
 });
-$("discardBtn").addEventListener("click", () => { draft = rules.text; renderRules(); toast("Changes discarded"); });
+$("discardBtn").addEventListener("click", () => { draft = rules.text; moved.clear(); renderRules(); renderSheet(); toast("Changes discarded"); });
 $("saveBtn").addEventListener("click", async () => {
   const btn = $("saveBtn"); btn.disabled = true;
   try{
     const fresh = await getRules();
     if (fresh.sha !== rules.sha && !await ask("rules.yaml changed on GitHub", "Someone (or something) edited it since this page loaded. Save your version over it?", "Save mine")) { btn.disabled = false; return; }
     const sha = await putRules(draft, fresh.sha, "Update rules (from Inbox hub)");
-    rules = { text: draft, sha }; renderRules(); renderOverview(); toast("Saved - used from the next run");
+    rules = { text: draft, sha }; moved.clear(); reviewed.clear(); renderRules(); renderOverview(); toast("Saved - used from the next run");
   }catch(e){ toast("Couldn't save: " + e.message); }
   btn.disabled = false;
 });
@@ -783,7 +969,7 @@ $("forgetKey").addEventListener("click", async () => {
   if (!await ask("Forget the key?", "This browser will forget your access key. You can also delete it on GitHub under Settings &rarr; Developer settings &rarr; Fine-grained tokens.", "Forget", true)) return;
   store.del("hub.token"); store.del("hub.repo"); TOKEN = ""; route(); toast("Key forgotten");
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && $("modal").classList.contains("on")) $("mCancel").click(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("sheet").classList.contains("on") && !$("modal").classList.contains("on")) closeSheet();if (e.key === "Escape" && $("modal").classList.contains("on")) $("mCancel").click(); });
 window.addEventListener("beforeunload", e => { if (rules && draft !== rules.text){ e.preventDefault(); e.returnValue = ""; } });
 setInterval(() => { if (TOKEN && document.visibilityState === "visible") loadAll(); }, 5 * 60 * 1000);
 
