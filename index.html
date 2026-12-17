@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inbox hub</title>
+<meta name="description" content="Status and controls for my inbox sorter.">
+<meta name="theme-color" content="#d9eeb0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Inbox hub">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --ink:#141414;--muted:#8a8a86;--line:#ececea;--card:#fff;--soft:#f4f4f1;
+  --lime:#c9ef8f;--lime2:#e8f8d0;--lime-ink:#3d5a0e;--peach:#f4b48c;--coral:#ef8f6e;
+  --red:#e5484d;--red-soft:#fde8e8;--amber-soft:#fdf1dc;--amber-ink:#8a5a00;
+  --r-xl:40px;--r-lg:28px;--r-md:18px;--r-pill:999px;
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{
+  font:16px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);
+  background:linear-gradient(125deg,#cfe89e 0%,#e7dca0 45%,#f1b98f 100%) fixed;overflow-x:clip;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit}
+:focus-visible{outline:3px solid #141414;outline-offset:3px;border-radius:12px}
+.shell{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;max-width:1320px;margin:0 auto;padding:22px;min-height:100%}
+.rail{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 0;border-radius:var(--r-xl);background:rgba(255,255,255,.35);backdrop-filter:blur(10px)}
+.logo{width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:26px;margin-bottom:auto}
+.nav{display:flex;flex-direction:column;gap:14px;margin:auto 0}
+.nav a{width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:23px;text-decoration:none;transition:transform .15s}
+.nav a:hover{transform:scale(1.06)}
+.nav a[aria-current=page]{background:var(--ink);color:#fff}
+.rail .spacer{margin-top:auto}
+.frame{background:rgba(255,255,255,.55);border-radius:var(--r-xl);padding:18px;backdrop-filter:blur(10px)}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;gap:18px}
+.g-hero{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.g-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--card);border-radius:var(--r-lg);padding:26px}
+.card h2{font-size:19px;font-weight:700;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.card h2 i{font-size:21px}
+.eyebrow{color:var(--muted);font-size:14px;margin:0 0 6px}
+.title{font-size:clamp(30px,4vw,42px);line-height:1.08;font-weight:800;letter-spacing:-.02em;margin:0 0 18px}
+.sub{color:var(--muted);font-size:14px;margin:0}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.person{display:flex;align-items:center;gap:14px}
+.avatar{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--soft);flex:none}
+.round{width:46px;height:46px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font-size:19px;flex:none;text-decoration:none}
+.round:hover{background:var(--soft)}
+.hero{position:relative;overflow:hidden;border-radius:var(--r-lg);min-height:340px;padding:26px;color:#fff;display:flex;flex-direction:column;
+  background:radial-gradient(circle at 80% 15%,#ffd9b8 0,transparent 45%),radial-gradient(circle at 10% 90%,#ef8f6e 0,transparent 55%),linear-gradient(140deg,#f6b98e,#ee8c6f 55%,#d9705f)}
+.hero.bad{background:radial-gradient(circle at 80% 15%,#ffc4c4 0,transparent 45%),linear-gradient(140deg,#f08a7d,#d9534f 60%,#b8373a)}
+.hero .top{display:flex;gap:10px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r-pill);font-size:13px;font-weight:600;background:rgba(255,255,255,.28);backdrop-filter:blur(6px)}
+.chip.dark{background:var(--ink);color:#fff}
+.hero .big{font-size:clamp(38px,6vw,64px);font-weight:800;line-height:1;letter-spacing:-.03em;margin:auto 0 10px;position:relative;z-index:2;text-shadow:0 2px 20px rgba(0,0,0,.08)}
+.hero .lede{max-width:46ch;font-size:15px;position:relative;z-index:2;margin:0}
+.bars{position:absolute;left:0;right:0;bottom:0;height:62%;display:flex;align-items:flex-end;gap:5px;padding:0 18px;z-index:1;pointer-events:none}
+.bars span{flex:1;border-radius:6px 6px 0 0;background:linear-gradient(to top,rgba(255,255,255,.05),rgba(255,255,255,.42))}
+.bars span.fail{background:linear-gradient(to top,rgba(255,255,255,.05),rgba(120,0,0,.35))}
+.box{display:flex;align-items:center;gap:14px;padding:18px;border-radius:var(--r-lg);background:var(--card)}
+.box .meta{flex:1}
+.box b{font-weight:700;display:block}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:var(--r-pill);font-size:13px;font-weight:600;white-space:nowrap}
+.ok{background:var(--lime2);color:var(--lime-ink)}
+.bad{background:var(--red-soft);color:#a3171c}
+.skip{background:var(--soft);color:var(--muted)}
+.warn{background:var(--amber-soft);color:var(--amber-ink)}
+.stripes{height:42px;border-radius:var(--r-md);background:repeating-linear-gradient(115deg,var(--lime2) 0 7px,#f6fbef 7px 14px);overflow:hidden;position:relative}
+.stripes>i{position:absolute;inset:0 auto 0 0;border-radius:var(--r-md);background:repeating-linear-gradient(115deg,var(--lime) 0 7px,#dcf5b6 7px 14px)}
+.num{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.rows{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:16px;background:var(--soft);font-weight:600;font-size:15px}
+.row .r{margin-left:auto;color:var(--muted);font-weight:500;font-size:13px;white-space:nowrap}
+.row .tick{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:15px;flex:none}
+.row small{display:block;font-weight:500;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .grow{flex:1;overflow:hidden}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:var(--r-pill);background:var(--soft);font-weight:700;font-size:15px;text-decoration:none;transition:background .15s}
+.btn:hover{background:#ebebe6}
+.btn.dark{background:var(--ink);color:#fff}.btn.dark:hover{background:#333}
+.btn.lime{background:var(--lime);color:#17260a}.btn.lime:hover{background:#bde57d}
+.btn.red{background:var(--red);color:#fff}
+.btn.sm{min-height:36px;padding:0 13px;font-size:13px}
+.btn[disabled]{opacity:.5;cursor:progress}
+.feedback{display:flex;align-items:center;gap:12px;background:var(--lime);border-radius:var(--r-lg);padding:14px 14px 14px 22px;font-weight:700}
+.feedback .round{margin-left:auto;border:0}
+.toggle{position:relative;width:62px;height:36px;border-radius:var(--r-pill);background:#dcdcd6;flex:none;transition:background .2s}
+.toggle::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.toggle[aria-checked=true]{background:var(--ink)}
+.toggle[aria-checked=true]::after{transform:translateX(26px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:7px 8px 7px 14px;border-radius:var(--r-pill);background:var(--soft);font-size:14px;font-weight:600;max-width:100%}
+.tag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag button{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#fff;font-size:13px;flex:none}
+.add{display:flex;gap:8px;margin-top:12px}
+input[type=text],input[type=password]{width:100%;min-height:48px;padding:0 18px;border-radius:var(--r-pill);border:1px solid var(--line);background:#fff;font-size:16px}
+input:focus{outline:none;border-color:var(--ink)}
+label.f{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.check{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px}
+.check input{width:20px;height:20px}
+ol.steps{padding-left:22px;margin:10px 0 0}
+ol.steps li{margin:6px 0}
+code{background:var(--soft);padding:2px 7px;border-radius:7px;font-size:14px}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+.savebar{position:sticky;bottom:16px;z-index:5;margin-top:18px;display:none}
+.savebar.on{display:flex}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);opacity:0;background:var(--ink);color:#fff;padding:13px 22px;border-radius:var(--r-pill);font-weight:600;font-size:14px;transition:.25s;z-index:20;max-width:90vw}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:rgba(20,20,20,.35);backdrop-filter:blur(4px);display:none;place-items:center;z-index:30;padding:18px}
+.modal.on{display:grid}
+.modal .card{max-width:460px;width:100%}
+.modal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.runlist .row{font-weight:500}
+.dots{display:flex;gap:4px}
+.dots i{width:10px;height:10px;border-radius:50%;display:block;background:#d5d5d0}
+.dots i.ok{background:#8fcf4a}.dots i.bad{background:var(--red)}
+.connect{max-width:640px;margin:0 auto}
+@media(max-width:1020px){.g-hero,.g-3{grid-template-columns:minmax(0,1fr)}.g-2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){
+  .shell{grid-template-columns:minmax(0,1fr);padding:10px 10px 96px;gap:10px}
+  .rail{position:fixed;left:10px;right:10px;bottom:10px;z-index:10;flex-direction:row;padding:8px;justify-content:center;background:rgba(255,255,255,.7)}
+  .logo,.rail .spacer{display:none}
+  .nav{flex-direction:row;margin:0}
+  .nav a{width:52px;height:52px}
+  .frame{padding:10px;border-radius:28px}
+  .card{padding:20px}
+  .btns{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="logo" aria-hidden="true"><i class="ti ti-mail-cog"></i></div>
+    <nav class="nav" aria-label="Sections">
+      <a href="#overview" title="Overview" aria-label="Overview"><i class="ti ti-layout-dashboard"></i></a>
+      <a href="#rules" title="Rules" aria-label="Rules"><i class="ti ti-list-check"></i></a>
+      <a href="#runs" title="Runs" aria-label="Runs"><i class="ti ti-chart-pie"></i></a>
+      <a href="#settings" title="Settings" aria-label="Settings"><i class="ti ti-settings"></i></a>
+    </nav>
+    <div class="spacer"></div>
+  </aside>
+
+  <main class="frame">
+    <!-- connect -->
+    <section class="view" id="v-connect">
+      <div class="card connect">
+        <div class="avatar" aria-hidden="true"><i class="ti ti-key"></i></div>
+        <p class="eyebrow" style="margin-top:16px">Inbox hub</p>
+        <h1 class="title">Connect to your sorter</h1>
+        <p class="sub">The hub talks to GitHub with a key that only works on your inbox-sorter repo. It stays in this browser and is sent only to GitHub.</p>
+        <ol class="steps">
+          <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub - new fine-grained token</a>.</li>
+          <li>Name it <code>Inbox hub</code>, expiration <b>1 year</b>.</li>
+          <li>Repository access: <b>Only select repositories</b> &rarr; <code>inbox-sorter</code>.</li>
+          <li>Permissions &rarr; Repository: <b>Actions: Read and write</b> and <b>Contents: Read and write</b>.</li>
+          <li>Generate, copy it, and paste it below.</li>
+        </ol>
+        <form id="connectForm">
+          <label class="f" for="repo">Repository</label>
+          <input type="text" id="repo" value="thebackoffice-ui/inbox-sorter" autocomplete="off" spellcheck="false">
+          <label class="f" for="token">Access key</label>
+          <input type="password" id="token" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
+          <label class="check"><input type="checkbox" id="remember" checked> Remember on this device</label>
+          <p class="sub" id="connectErr" role="alert" style="color:var(--red);margin-top:10px"></p>
+          <button class="btn dark" type="submit" style="margin-top:16px;width:100%">Connect <i class="ti ti-arrow-up-right"></i></button>
+        </form>
+      </div>
+    </section>
+
+    <!-- overview -->
+    <section class="view" id="v-overview">
+      <div class="grid g-hero">
+        <div class="card">
+          <div class="avatar" aria-hidden="true"><i class="ti ti-bulb"></i></div>
+          <p class="eyebrow" style="margin-top:16px">Inbox sorter</p>
+          <h1 class="title">Your inboxes, tidied every hour</h1>
+          <div class="person">
+            <div class="avatar" style="background:var(--lime2)" aria-hidden="true"><i class="ti ti-flask"></i></div>
+            <div style="flex:1"><b id="modeName">Test mode</b><div class="sub" id="modeNote">Only reports what it would do</div></div>
+            <button class="toggle" id="liveToggle" role="switch" aria-checked="false" aria-label="Live mode"></button>
+          </div>
+          <hr>
+          <p class="eyebrow">Next run</p>
+          <p style="margin:0;font-weight:600" id="nextRun">-</p>
+          <hr>
+          <p class="eyebrow">Run now</p>
+          <div class="btns">
+            <button class="btn dark" data-run="sort"><i class="ti ti-player-play"></i> Sort now</button>
+            <button class="btn" data-run="sort-and-send-summary-now"><i class="ti ti-send"></i> Send summary</button>
+            <button class="btn" data-run="deep-clean"><i class="ti ti-history"></i> Deep clean</button>
+            <button class="btn" data-run="connect-outlook"><i class="ti ti-plug"></i> Reconnect Outlook</button>
+          </div>
+        </div>
+        <div class="grid" style="align-content:start">
+          <div class="hero" id="hero">
+            <div class="top">
+              <span class="chip" id="heroMode">Test mode</span>
+              <span class="chip" id="heroAge">Loading...</span>
+              <button class="round" id="refreshBtn" style="margin-left:auto;background:rgba(255,255,255,.3);border:0;color:#fff" aria-label="Refresh"><i class="ti ti-refresh"></i></button>
+            </div>
+            <div class="bars" id="heroBars" aria-hidden="true"></div>
+            <div class="big" id="heroTitle">Loading</div>
+            <p class="lede" id="heroLede">Fetching the latest run...</p>
+          </div>
+          <div class="grid g-3" id="boxes"></div>
+        </div>
+      </div>
+
+      <div class="grid g-2" style="margin-top:18px">
+        <div class="card">
+          <h2><i class="ti ti-list-details"></i> Since the last summary</h2>
+          <p class="sub" id="sinceNote">What the sorter did (or would do, in test mode) since the last daily email.</p>
+          <div class="rows" id="sinceRows"></div>
+        </div>
+        <div class="card">
+          <h2><i class="ti ti-user-question"></i> Senders with no rule yet</h2>
+          <p class="sub">Tap to make them important (starred everywhere) or a work contact (IONOS, never touched).</p>
+          <div class="rows" id="unsortedRows"></div>
+        </div>
+      </div>
+
+      <div class="grid g-2" style="margin-top:18px">
+        <div class="card">
+          <h2><i class="ti ti-clock-hour-4"></i> GitHub minutes this month</h2>
+          <p class="sub">inbox-sorter only, estimated from its runs. Free allowance: 2,000, shared by all your private repos.</p>
+          <div style="display:flex;align-items:baseline;gap:8px;margin:16px 0 12px"><span class="num" id="minUsed">-</span><span class="sub">/ 2,000 minutes</span></div>
+          <div class="stripes"><i id="minBar" style="width:0%"></i></div>
+          <p class="sub" id="minNote" style="margin-top:10px"></p>
+        </div>
+        <div class="card">
+          <h2><i class="ti ti-alert-circle"></i> Problems</h2>
+          <div class="rows" id="problemRows"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- rules -->
+    <section class="view" id="v-rules">
+      <div class="card">
+        <p class="eyebrow">Rules</p>
+        <h1 class="title">What happens to each email</h1>
+        <p class="sub">Checked top to bottom - the first rule that matches wins. Edit the lists, then save. Other details are edited in <a id="rulesLink" href="#" target="_blank" rel="noopener">rules.yaml on GitHub</a>.</p>
+      </div>
+      <div class="grid g-2" id="ruleCards" style="margin-top:18px"></div>
+      <div class="savebar" id="saveBar">
+        <div class="feedback" style="flex:1">
+          <i class="ti ti-pencil"></i> <span id="saveText">Unsaved changes</span>
+          <button class="btn sm" id="discardBtn" style="margin-left:auto;background:rgba(255,255,255,.6)">Discard</button>
+          <button class="btn sm dark" id="saveBtn">Save to GitHub</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- runs -->
+    <section class="view" id="v-runs">
+      <div class="grid g-2">
+        <div class="card">
+          <p class="eyebrow">Runs</p>
+          <h1 class="title">Recent runs</h1>
+          <p class="sub">From GitHub Actions. Dots: Gmail, IONOS, Outlook.</p>
+          <div class="rows runlist" id="runRows"></div>
+        </div>
+        <div class="grid" style="align-content:start">
+          <div class="card">
+            <h2><i class="ti ti-stopwatch"></i> How long runs take</h2>
+            <p class="sub">Each run is billed as at least 1 minute.</p>
+            <div style="display:flex;align-items:baseline;gap:8px;margin:16px 0 0"><span class="num" id="avgSecs">-</span><span class="sub">seconds sorting, on average</span></div>
+          </div>
+          <a class="feedback" id="actionsLink" href="#" target="_blank" rel="noopener" style="text-decoration:none">Open on GitHub <span class="round"><i class="ti ti-arrow-up-right"></i></span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- settings -->
+    <section class="view" id="v-settings">
+      <div class="grid g-2">
+        <div class="card">
+          <p class="eyebrow">Settings</p>
+          <h1 class="title">Connection</h1>
+          <div class="rows">
+            <div class="row"><span class="tick"><i class="ti ti-brand-github"></i></span><span class="grow" id="setRepo">-</span></div>
+            <div class="row"><span class="tick"><i class="ti ti-key"></i></span><span class="grow" id="setStore">-</span></div>
+          </div>
+          <div class="btns">
+            <button class="btn" id="changeKey"><i class="ti ti-key"></i> Change key</button>
+            <button class="btn red" id="forgetKey"><i class="ti ti-logout"></i> Forget key</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2><i class="ti ti-shield-check"></i> Good to know</h2>
+          <div class="rows">
+            <div class="row"><span class="tick"><i class="ti ti-trash"></i></span><span class="grow">"Binned" means moved to Trash/Bin - recoverable for about 30 days.</span></div>
+            <div class="row"><span class="tick"><i class="ti ti-flask"></i></span><span class="grow">In test mode nothing is moved; the daily email lists what would happen.</span></div>
+            <div class="row"><span class="tick"><i class="ti ti-player-pause"></i></span><span class="grow">To pause it: GitHub &rarr; Actions &rarr; Inbox sorter &rarr; "..." &rarr; Disable workflow.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="card">
+    <h2 id="mTitle"></h2>
+    <div id="mBody" class="sub" style="font-size:15px;color:var(--ink)"></div>
+    <div class="acts"><button class="btn" id="mCancel">Cancel</button><button class="btn dark" id="mOk">OK</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ACCTS = [["gmail","Gmail","ti-brand-gmail"],["ionos","IONOS","ti-briefcase"],["outlook","Outlook","ti-brand-windows"]];
+const IMPORTANT = "Important people", WORK = "Work contacts";
+
+// ---------- storage ----------
+const store = {
+  get(k){ try{ return sessionStorage.getItem(k) ?? localStorage.getItem(k); }catch{ return null; } },
+  set(k,v,remember){ try{ (remember?localStorage:sessionStorage).setItem(k,v); (remember?sessionStorage:localStorage).removeItem(k); }catch{} },
+  del(k){ try{ localStorage.removeItem(k); sessionStorage.removeItem(k); }catch{} },
+  remembered(k){ try{ return localStorage.getItem(k) != null; }catch{ return false; } },
+};
+let REPO = store.get("hub.repo") || "thebackoffice-ui/inbox-sorter";
+let TOKEN = store.get("hub.token") || "";
+
+// ---------- demo mode (?demo): sample data, nothing sent anywhere ----------
+const DEMO = new URLSearchParams(location.search).has("demo");
+if (DEMO){ TOKEN = "demo"; }
+function demoResponse(path, opts){
+  const now = Date.now(), iso = m => new Date(now - m * 60000).toISOString();
+  const yaml = `settings:\n  live: false\nrules:\n  - name: Sorter's own summaries\n    match: { subject: ["Inbox sorter"] }\n    action: keep\n  - name: Important people\n    match: { from: ["sam@example.com", "Mum"] }\n    flag: true\n  - name: Work contacts\n    match: { from: ["example-client.co.uk"] }\n    accounts: [ionos]\n    action: keep\n  - name: GitHub notifications (PRs, issues, builds)\n    match: { from: ["notifications@github.com"] }\n    delete_after: 10m\n  - name: Receipts & orders\n    match:\n      subject: ["receipt", "invoice", "your order"]\n    move_to: Receipts\n  - name: Newsletters & promos\n    match: { has_unsubscribe: true }\n    move_to: Newsletters\n    delete_after: 14d\n`;
+  const hist = Array.from({ length: 40 }, (_, i) => ({ at: iso((40 - i) * 60), job_mode: "sort", mode: "test", run_id: String(1000 + i), outcome: "success",
+    sorting_seconds: 4 + (i % 5), actions: [3, 8, 2, 14, 5, 1, 9, 0, 6, 11][i % 10], accounts: { gmail: "ok", ionos: "ok", outlook: i > 30 ? "ok" : "skipped" } }));
+  const body = {
+    "status.json": { updated: iso(12), outlook_connected: true, failing: {}, problems: [], last_summary_date: "2026-12-17",
+      run: { id: "1039", job_mode: "sort", mode: "test", outcome: "success", sorting_seconds: 6, summary_sent: false,
+        accounts: [{ name: "gmail", status: "ok", actions: 9 }, { name: "ionos", status: "ok", actions: 2 }, { name: "outlook", status: "ok", actions: 4 }] },
+      since_summary: { accounts: { gmail: { binned: 91, filed: 117, flagged: 2 }, ionos: { binned: 18, filed: 35, flagged: 0 }, outlook: { binned: 6, filed: 12, flagged: 1 } },
+        rules: [{ rule: "Newsletters & promos", action: "binned", total: 109, top: [{ sender: "Example Shop <news@shop.example>", count: 24 }, { sender: "Photo Books <hi@photos.example>", count: 14 }] },
+                { rule: "Newsletters & promos", action: "filed", total: 105, top: [{ sender: "Gym <info@gym.example>", count: 31 }] },
+                { rule: "Receipts & orders", action: "filed", total: 47, top: [{ sender: "Grocer <orders@grocer.example>", count: 7 }] }] },
+      unsorted: [{ sender: "Alex Taylor <alex@client.example>", count: 3, account: "ionos", example: "Weekly report" }, { sender: "Bank <alerts@bank.example>", count: 2, account: "gmail", example: "Direct Debit set up" }],
+      history: hist },
+    rules: { content: btoa(yaml), sha: "demo" },
+    runs: { workflow_runs: hist.slice(-12).reverse().map((h, i) => ({ id: h.run_id, status: "completed", conclusion: "success", event: i % 4 ? "schedule" : "workflow_dispatch",
+      created_at: h.at, run_started_at: h.at, updated_at: new Date(new Date(h.at).getTime() + 24000).toISOString(), html_url: "https://github.com" })) },
+  };
+  const key = path.includes("status.json") ? "status.json" : path.includes("rules.yaml") ? "rules" : path.includes("/runs") ? "runs" : null;
+  if (opts.method === "PUT"){ setTimeout(() => toast("Demo - nothing was saved"), 3400); return new Response(JSON.stringify({ content: { sha: "demo" } }), { status: 200 }); }
+  if (opts.method && opts.method !== "GET") return new Response(null, { status: 204 });
+  return new Response(JSON.stringify(key ? body[key] : {}), { status: 200 });
+}
+
+// ---------- GitHub API ----------
+async function gh(path, opts = {}){
+  if (DEMO) return demoResponse(path, opts);
+  const res = await fetch("https://api.github.com" + path, {
+    ...opts,
+    headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
+               Authorization: "Bearer " + TOKEN, ...(opts.headers || {}) },
+  });
+  if (!res.ok){
+    let msg = res.status + "";
+    try{ msg = (await res.json()).message || msg; }catch{}
+    const e = new Error(msg); e.status = res.status; throw e;
+  }
+  return res.status === 204 ? null : res;
+}
+const b64dec = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g, "")), c => c.charCodeAt(0)));
+const b64enc = t => { const u = new TextEncoder().encode(t); let s = ""; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
+
+async function getStatus(){
+  try{ return await (await gh(`/repos/${REPO}/contents/status.json?ref=hub-status`, { headers: { Accept: "application/vnd.github.raw+json" } })).json(); }
+  catch(e){ if (e.status === 404) return null; throw e; }
+}
+async function getRules(){
+  const j = await (await gh(`/repos/${REPO}/contents/rules.yaml?ref=main`)).json();
+  return { text: b64dec(j.content), sha: j.sha };
+}
+async function putRules(text, sha, message){
+  const j = await (await gh(`/repos/${REPO}/contents/rules.yaml`, { method: "PUT",
+    body: JSON.stringify({ message, content: b64enc(text), sha, branch: "main" }) })).json();
+  return j.content.sha;
+}
+async function getRuns(){
+  return (await (await gh(`/repos/${REPO}/actions/workflows/sort.yml/runs?per_page=25`)).json()).workflow_runs || [];
+}
+async function monthMinutes(){
+  const d = new Date(), start = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-01`;
+  let total = 0, count = 0;
+  for (let page = 1; page <= 10; page++){
+    const j = await (await gh(`/repos/${REPO}/actions/runs?created=%3E%3D${start}&per_page=100&page=${page}`)).json();
+    for (const r of j.workflow_runs || []){
+      if (r.status !== "completed" || !r.run_started_at) continue;
+      const ms = new Date(r.updated_at) - new Date(r.run_started_at);
+      total += Math.max(1, Math.ceil(ms / 60000)); count++;
+    }
+    if ((j.workflow_runs || []).length < 100) break;
+  }
+  return { total, count };
+}
+async function dispatch(mode){
+  await gh(`/repos/${REPO}/actions/workflows/sort.yml/dispatches`, { method: "POST", body: JSON.stringify({ ref: "main", inputs: { mode } }) });
+}
+
+// ---------- rules.yaml text edits (keep comments and layout) ----------
+const FROM_LINE = /^(\s*)match:\s*\{\s*from:\s*\[(.*)\]\s*\}\s*(#.*)?$/;
+function ruleLines(text, name){
+  const lines = text.split("\n");
+  const start = lines.findIndex(l => l.trim() === `- name: ${name}`);
+  if (start < 0) return null;
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i++) if (/^\s*- name:/.test(lines[i]) || /^\S/.test(lines[i])) { end = i; break; }
+  return { lines, start, end };
+}
+function fromLineIndex(text, name){
+  const r = ruleLines(text, name); if (!r) return -1;
+  for (let i = r.start + 1; i < r.end; i++) if (FROM_LINE.test(r.lines[i])) return i;
+  return -1;
+}
+function setFromList(text, name, list){
+  const i = fromLineIndex(text, name); if (i < 0) throw new Error(`Can't edit "${name}" here`);
+  const lines = text.split("\n"), m = lines[i].match(FROM_LINE);
+  lines[i] = `${m[1]}match: { from: [${list.map(s => JSON.stringify(s)).join(", ")}] }`;
+  return lines.join("\n");
+}
+function setLive(text, on){
+  if (!/^\s*live:\s*(true|false)\b/m.test(text)) throw new Error("Couldn't find the live setting");
+  return text.replace(/^(\s*live:\s*)(true|false)\b/m, `$1${on}`);
+}
+
+// ---------- state ----------
+let status = null, rules = null, draft = null, runs = [];
+
+// ---------- UI helpers ----------
+let toastT;
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 3200); }
+function ask(title, html, okText = "OK", danger = false){
+  return new Promise(res => {
+    $("mTitle").textContent = title; $("mBody").innerHTML = html;
+    const ok = $("mOk"); ok.textContent = okText; ok.className = "btn " + (danger ? "red" : "dark");
+    $("modal").classList.add("on"); ok.focus();
+    const done = v => { $("modal").classList.remove("on"); ok.onclick = $("mCancel").onclick = null; res(v); };
+    ok.onclick = () => done(true); $("mCancel").onclick = () => done(false);
+  });
+}
+function ago(iso){
+  if (!iso) return "never";
+  const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 1) return "just now"; if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60); if (h < 24) return `${h} h ago`;
+  return `${Math.round(h / 24)} d ago`;
+}
+const timeFmt = d => d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+function nextRunText(){
+  const n = new Date(); const t = new Date(n); t.setMinutes(17, 0, 0); if (t <= n) t.setHours(t.getHours() + 1);
+  return `${timeFmt(t)} (every hour at 17 past - GitHub can run a few minutes late)`;
+}
+const isLive = text => /^\s*live:\s*true\b/m.test(text || "");
+const pretty = n => (n ?? 0).toLocaleString("en-GB");
+
+// ---------- render: overview ----------
+function renderOverview(){
+  const live = rules ? isLive(rules.text) : status?.run?.mode === "live";
+  $("liveToggle").setAttribute("aria-checked", String(live));
+  $("modeName").textContent = live ? "Live" : "Test mode";
+  $("modeNote").textContent = live ? "Moving, binning and flagging for real" : "Only reports what it would do";
+  $("heroMode").textContent = live ? "Live" : "Test mode";
+  $("nextRun").textContent = nextRunText();
+
+  const hero = $("hero");
+  if (!status){
+    hero.classList.remove("bad");
+    $("heroTitle").textContent = "Waiting";
+    $("heroLede").textContent = "No status yet. It appears after the next run - or press Sort now.";
+    $("heroAge").textContent = "No runs yet"; $("heroBars").innerHTML = ""; $("boxes").innerHTML = "";
+    $("sinceRows").innerHTML = `<p class="empty">Nothing yet.</p>`; $("unsortedRows").innerHTML = `<p class="empty">Nothing yet.</p>`;
+    $("problemRows").innerHTML = `<p class="empty">Nothing yet.</p>`;
+    return;
+  }
+  const run = status.run || {}, accts = Object.fromEntries((run.accounts || []).map(a => [a.name, a]));
+  const failing = Object.keys(status.failing || {});
+  const bad = failing.length > 0;
+  hero.classList.toggle("bad", bad);
+  $("heroAge").textContent = "Updated " + ago(status.updated);
+  if (run.job_mode === "connect-outlook"){
+    $("heroTitle").textContent = run.outlook_connected_now ? "Outlook connected" : "Outlook sign-in";
+    $("heroLede").textContent = run.outlook_connected_now ? "It will be sorted from the next run." : "The last run was an Outlook sign-in that didn't finish.";
+  } else if (bad){
+    $("heroTitle").textContent = "Needs you";
+    $("heroLede").textContent = `Not working: ${failing.map(f => f).join(", ")}. See Problems below.`;
+  } else {
+    const n = (run.accounts || []).filter(a => a.status === "ok").length;
+    $("heroTitle").textContent = n ? "All tidy" : "Nothing sorted";
+    $("heroLede").textContent = n ? `${n} inbox${n > 1 ? "es" : ""} checked${run.sorting_seconds != null ? " in " + run.sorting_seconds + "s" : ""}.` : "No mailbox was checked in the last run.";
+  }
+  const hist = (status.history || []).slice(-40), max = Math.max(1, ...hist.map(h => h.actions || 0));
+  $("heroBars").innerHTML = hist.map(h => {
+    const failed = Object.values(h.accounts || {}).includes("failed");
+    return `<span class="${failed ? "fail" : ""}" style="height:${Math.round(18 + 82 * (h.actions || 0) / max)}%"></span>`;
+  }).join("");
+
+  const since = status.since_summary?.accounts || {};
+  $("boxes").innerHTML = ACCTS.map(([key, label, icon]) => {
+    const a = accts[key], f = status.failing?.[key], c = since[key] || {};
+    let pill = `<span class="pill skip">Not set up</span>`;
+    if (f) pill = `<span class="pill bad"><i class="ti ti-alert-triangle"></i> Broken</span>`;
+    else if (a?.status === "ok") pill = `<span class="pill ok"><i class="ti ti-check"></i> OK</span>`;
+    else if (a?.status === "skipped") pill = `<span class="pill skip">Skipped</span>`;
+    else if (key === "outlook" && status.outlook_connected) pill = `<span class="pill ok"><i class="ti ti-check"></i> Connected</span>`;
+    return `<div class="box" style="flex-direction:column;align-items:flex-start">
+      <div style="display:flex;width:100%;align-items:center;gap:10px"><span class="avatar" style="width:42px;height:42px;font-size:19px"><i class="ti ${icon}"></i></span><b style="flex:1">${label}</b></div>
+      ${pill}
+      <span class="sub">${pretty(c.binned)} binned &middot; ${pretty(c.filed)} filed &middot; ${pretty(c.flagged)} flagged</span>
+    </div>`;
+  }).join("");
+
+  const rs = status.since_summary?.rules || [];
+  const verb = { binned: "ti-trash", filed: "ti-folder", flagged: "ti-star" };
+  $("sinceNote").textContent = `What the sorter ${live ? "did" : "would do"} since the last daily email${status.last_summary_date ? " (" + status.last_summary_date + ")" : ""}.`;
+  $("sinceRows").innerHTML = rs.length ? rs.map(r => `<div class="row"><span class="tick"><i class="ti ${verb[r.action] || "ti-check"}"></i></span>
+    <span class="grow">${esc(r.rule)}<small>${esc(r.top.map(t => t.sender.replace(/<.*>/, "").replace(/"/g, "").trim() || t.sender).slice(0, 3).join(", "))}</small></span>
+    <span class="r">${pretty(r.total)} ${esc(r.action)}</span></div>`).join("") : `<p class="empty">All quiet since the last summary.</p>`;
+
+  const un = status.unsorted || [];
+  $("unsortedRows").innerHTML = un.length ? un.slice(0, 12).map((u, i) => `<div class="row">
+    <span class="grow">${esc(u.sender.replace(/<.*>/, "").replace(/"/g, "").trim() || u.sender)}<small>${esc(u.count)} &times; [${esc(u.account)}] ${esc(u.example)}</small></span>
+    <button class="btn sm lime" data-imp="${i}" title="Add to Important people"><i class="ti ti-star"></i></button>
+    <button class="btn sm" data-work="${i}" title="Add to Work contacts"><i class="ti ti-briefcase"></i></button></div>`).join("") : `<p class="empty">Every sender has a rule.</p>`;
+
+  const probs = [
+    ...Object.entries(status.failing || {}).map(([k, v]) => ({ t: `${k} not working since ${String(v.since).slice(0, 16).replace("T", " ")}`, d: v.error, cls: "bad", icon: "ti-alert-triangle" })),
+    ...(status.problems || []).map(p => ({ t: p, d: "", cls: "warn", icon: "ti-info-circle" })),
+  ];
+  if (run.summary_failed) probs.push({ t: "Summary email failed to send", d: "", cls: "bad", icon: "ti-mail-off" });
+  $("problemRows").innerHTML = probs.length ? probs.map(p => `<div class="row"><span class="tick ${p.cls}"><i class="ti ${p.icon}"></i></span><span class="grow">${esc(p.t)}<small>${esc(p.d)}</small></span></div>`).join("")
+    : `<div class="row"><span class="tick ok"><i class="ti ti-check"></i></span><span class="grow">No problems</span></div>`;
+}
+
+// ---------- render: rules ----------
+function ruleSentence(r){
+  const parts = [], m = r.match || {};
+  if (m.from?.length) parts.push("from " + m.from.join(", "));
+  if (m.subject?.length) parts.push("subject has " + m.subject.map(s => `"${s}"`).join(", "));
+  if (m.has_unsubscribe) parts.push("newsletters (have an unsubscribe link)");
+  let what = r.action === "keep" ? "Never touched" : "";
+  if (r.flag) what = "Starred / flagged" + (r.move_to || r.delete_after ? "" : ", left in the inbox");
+  const dur = s => { const mm = String(s).match(/(\d+)\s*([mhdw])/); if (!mm) return s; const u = { m: "minute", h: "hour", d: "day", w: "week" }[mm[2]]; return `${mm[1]} ${u}${mm[1] === "1" ? "" : "s"}`; };
+  if (r.move_to) what = (what ? what + ", " : "") + `Filed into ${r.move_to}`;
+  if (r.delete_after) what = (what ? what + ", binned" : "Binned") + ` after ${dur(r.delete_after)}`;
+  return { when: parts.join(" &middot; ") || "-", what, where: r.accounts?.length ? "Only " + r.accounts.join(", ") : "All mailboxes" };
+}
+function renderRules(){
+  $("rulesLink").href = `https://github.com/${REPO}/blob/main/rules.yaml`;
+  if (!draft){ $("ruleCards").innerHTML = `<div class="card empty">Loading rules...</div>`; return; }
+  let list = [];
+  try{ list = (jsyaml.load(draft) || {}).rules || []; }catch(e){ $("ruleCards").innerHTML = `<div class="card">rules.yaml has a mistake: ${esc(e.message)}</div>`; return; }
+  $("ruleCards").innerHTML = list.map((r, i) => {
+    const s = ruleSentence(r), editable = fromLineIndex(draft, r.name) >= 0, from = r.match?.from || [];
+    const icon = r.flag ? "ti-star" : r.action === "keep" ? "ti-shield-check" : r.delete_after && !r.move_to ? "ti-trash" : "ti-folder";
+    return `<div class="card">
+      <div style="display:flex;align-items:center;gap:12px"><span class="avatar"><i class="ti ${icon}"></i></span>
+        <div style="flex:1"><p class="eyebrow" style="margin:0">Rule ${i + 1} &middot; ${esc(s.where)}</p><h2 style="margin:0">${esc(r.name)}</h2></div></div>
+      <div class="rows">
+        <div class="row"><span class="tick"><i class="ti ti-filter"></i></span><span class="grow">When<small style="white-space:normal">${s.when.split(" &middot; ").map(esc).join(" &middot; ")}</small></span></div>
+        <div class="row"><span class="tick"><i class="ti ti-arrow-right"></i></span><span class="grow">Then<small style="white-space:normal">${esc(s.what)}</small></span></div>
+      </div>
+      ${editable ? `<div class="chips">${from.length ? from.map((f, j) => `<span class="tag"><span>${esc(f)}</span><button data-rm="${esc(r.name)}" data-j="${j}" aria-label="Remove ${esc(f)}"><i class="ti ti-x"></i></button></span>`).join("") : `<span class="sub">Empty - this rule does nothing yet.</span>`}</div>
+        <form class="add" data-add="${esc(r.name)}"><input type="text" placeholder="name, address or domain" aria-label="Add to ${esc(r.name)}"><button class="btn dark" type="submit">Add</button></form>` : ""}
+    </div>`;
+  }).join("");
+  const dirty = rules && draft !== rules.text;
+  $("saveBar").classList.toggle("on", !!dirty);
+}
+function editList(name, fn){
+  let list = [];
+  try{ list = ((jsyaml.load(draft) || {}).rules || []).find(r => r.name === name)?.match?.from || []; }catch{}
+  const next = fn([...list]);
+  draft = setFromList(draft, name, next);
+  renderRules();
+}
+
+// ---------- render: runs ----------
+function renderRuns(){
+  $("actionsLink").href = `https://github.com/${REPO}/actions/workflows/sort.yml`;
+  const byId = Object.fromEntries((status?.history || []).map(h => [String(h.run_id), h]));
+  $("runRows").innerHTML = runs.length ? runs.map(r => {
+    const h = byId[String(r.id)], secs = r.run_started_at ? Math.round((new Date(r.updated_at) - new Date(r.run_started_at)) / 1000) : null;
+    const cls = r.status !== "completed" ? "warn" : r.conclusion === "success" ? "ok" : "bad";
+    const label = r.status !== "completed" ? "Running" : r.conclusion === "success" ? "OK" : (r.conclusion || "failed");
+    const dots = h ? `<span class="dots">${ACCTS.map(([k]) => `<i class="${h.accounts?.[k] === "ok" ? "ok" : h.accounts?.[k] === "failed" ? "bad" : ""}"></i>`).join("")}</span>` : "";
+    const what = h?.job_mode && h.job_mode !== "sort" ? h.job_mode : r.event === "schedule" ? "Hourly" : "Manual";
+    return `<a class="row" href="${esc(r.html_url)}" target="_blank" rel="noopener" style="text-decoration:none">
+      <span class="tick"><i class="ti ${r.event === "schedule" ? "ti-clock" : "ti-hand-click"}"></i></span>
+      <span class="grow">${esc(new Date(r.created_at).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }))}<small>${esc(what)}${secs != null ? " &middot; " + secs + "s" : ""}</small></span>
+      ${dots}<span class="pill ${cls}">${esc(label)}</span></a>`;
+  }).join("") : `<p class="empty">No runs yet.</p>`;
+  const secs = (status?.history || []).map(h => h.sorting_seconds).filter(n => n != null);
+  $("avgSecs").textContent = secs.length ? Math.round(secs.reduce((a, b) => a + b, 0) / secs.length) : "-";
+}
+function renderSettings(){
+  $("setRepo").textContent = REPO;
+  $("setStore").textContent = store.remembered("hub.token") ? "Key remembered on this device" : "Key kept until this tab closes";
+}
+
+// ---------- routing ----------
+const VIEWS = ["overview", "rules", "runs", "settings"];
+function route(){
+  let v = location.hash.slice(1); if (!VIEWS.includes(v)) v = "overview";
+  if (!TOKEN) v = "connect";
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+  document.querySelectorAll(".nav a").forEach(a => a.getAttribute("href") === "#" + v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  if (v === "settings") renderSettings();
+}
+
+// ---------- load ----------
+async function loadAll(){
+  if (!TOKEN) return route();
+  try{
+    const [s, r, rn] = await Promise.all([getStatus(), getRules(), getRuns()]);
+    status = s; rules = r; runs = rn;
+    if (draft == null || draft === undefined) draft = r.text;
+    renderOverview(); renderRules(); renderRuns();
+  }catch(e){
+    if (e.status === 401){ toast("That key no longer works - connect again"); TOKEN = ""; store.del("hub.token"); route(); return; }
+    toast("Couldn't reach GitHub: " + e.message);
+  }
+  monthMinutes().then(({ total, count }) => {
+    $("minUsed").textContent = pretty(total);
+    $("minBar").style.width = Math.min(100, total / 20) + "%";
+    const d = new Date(), days = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    const proj = Math.round(total / Math.max(1, d.getDate()) * days);
+    $("minNote").textContent = `${count} runs so far - on track for about ${pretty(proj)} by the end of the month.`;
+  }).catch(() => { $("minNote").textContent = "Couldn't count minutes."; });
+}
+
+// ---------- events ----------
+$("connectForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const repo = $("repo").value.trim(), token = $("token").value.trim(), remember = $("remember").checked;
+  $("connectErr").textContent = "";
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)){ $("connectErr").textContent = "Enter the repository as owner/name."; return; }
+  if (!token){ $("connectErr").textContent = "Paste your access key first."; return; }
+  REPO = repo; TOKEN = token;
+  try{ await gh(`/repos/${REPO}`); }
+  catch(err){ TOKEN = ""; $("connectErr").textContent = err.status === 404 ? "GitHub can't see that repo with this key - check it's allowed for inbox-sorter." : "That key didn't work: " + err.message; return; }
+  store.set("hub.repo", REPO, remember); store.set("hub.token", TOKEN, remember);
+  $("token").value = "";
+  location.hash = "#overview"; route(); loadAll(); toast("Connected");
+});
+["repo", "token"].forEach(id => $(id).addEventListener("input", () => $("connectErr").textContent = ""));
+window.addEventListener("hashchange", route);
+$("refreshBtn").addEventListener("click", () => { loadAll(); toast("Refreshing"); });
+
+document.querySelectorAll("[data-run]").forEach(b => b.addEventListener("click", async () => {
+  const mode = b.dataset.run;
+  const info = {
+    "sort": ["Sort now?", "Runs the sorter straight away instead of waiting for the next hour. Uses about 1 minute."],
+    "sort-and-send-summary-now": ["Send the summary now?", "Sorts, then emails today's summary to your Gmail straight away."],
+    "deep-clean": ["Deep clean?", "Looks back <b>10 years</b> instead of 30 days and can act on up to 5,000 emails. In test mode it only reports. May take several minutes."],
+    "connect-outlook": ["Reconnect Outlook?", "Starts the Outlook sign-in. Then open the run on GitHub &rarr; <b>run</b> &rarr; <b>Sort inboxes</b>, read the code there and enter it at microsoft.com/devicelogin within 15 minutes."],
+  }[mode];
+  if (!await ask(info[0], info[1], "Start")) return;
+  b.disabled = true;
+  try{
+    await dispatch(mode); toast("Started - it shows in Runs in a few seconds");
+    setTimeout(async () => { try{ runs = await getRuns(); renderRuns(); if (mode === "connect-outlook" && runs[0]) window.open(runs[0].html_url, "_blank", "noopener"); }catch{} }, 5000);
+  }catch(e){ toast("Couldn't start it: " + e.message); }
+  b.disabled = false;
+}));
+
+$("liveToggle").addEventListener("click", async () => {
+  if (!rules) return;
+  const goLive = !isLive(rules.text);
+  const ok = await ask(goLive ? "Switch to live?" : "Back to test mode?",
+    goLive ? "From the next run the sorter will <b>really</b> move, bin and flag emails following your rules. Binned emails stay in Trash/Bin for about 30 days." : "The sorter will stop changing anything and only report what it would do.",
+    goLive ? "Go live" : "Switch to test mode", goLive);
+  if (!ok) return;
+  try{
+    const fresh = await getRules();
+    const sha = await putRules(setLive(fresh.text, goLive), fresh.sha, goLive ? "Go live (from Inbox hub)" : "Back to test mode (from Inbox hub)");
+    const changedDraft = draft !== rules.text;
+    rules = { text: setLive(fresh.text, goLive), sha };
+    draft = changedDraft ? setLive(draft, goLive) : rules.text;
+    renderOverview(); renderRules(); toast(goLive ? "Live from the next run" : "Back in test mode");
+  }catch(e){ toast("Couldn't save: " + e.message); }
+});
+
+$("unsortedRows").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || !status) return;
+  const u = status.unsorted[+(b.dataset.imp ?? b.dataset.work)]; if (!u) return;
+  const addr = (u.sender.match(/<([^>]+)>/)?.[1] || u.sender).trim().toLowerCase();
+  if (b.dataset.imp != null){ editList(IMPORTANT, l => l.includes(addr) ? l : [...l, addr]); toast(`${addr} added to Important people - save on the Rules page`); }
+  else { const dom = addr.includes("@") ? addr.split("@")[1] : addr; editList(WORK, l => l.includes(dom) ? l : [...l, dom]); toast(`${dom} added to Work contacts - save on the Rules page`); }
+});
+
+$("ruleCards").addEventListener("click", e => {
+  const b = e.target.closest("[data-rm]"); if (!b) return;
+  editList(b.dataset.rm, l => l.filter((_, j) => j !== +b.dataset.j));
+});
+$("ruleCards").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target.closest("[data-add]"), inp = f.querySelector("input"), v = inp.value.trim();
+  if (!v){ inp.focus(); return; }
+  editList(f.dataset.add, l => l.includes(v) ? l : [...l, v]);
+});
+$("discardBtn").addEventListener("click", () => { draft = rules.text; renderRules(); toast("Changes discarded"); });
+$("saveBtn").addEventListener("click", async () => {
+  const btn = $("saveBtn"); btn.disabled = true;
+  try{
+    const fresh = await getRules();
+    if (fresh.sha !== rules.sha && !await ask("rules.yaml changed on GitHub", "Someone (or something) edited it since this page loaded. Save your version over it?", "Save mine")) { btn.disabled = false; return; }
+    const sha = await putRules(draft, fresh.sha, "Update rules (from Inbox hub)");
+    rules = { text: draft, sha }; renderRules(); renderOverview(); toast("Saved - used from the next run");
+  }catch(e){ toast("Couldn't save: " + e.message); }
+  btn.disabled = false;
+});
+$("changeKey").addEventListener("click", () => { TOKEN = ""; location.hash = ""; route(); });
+$("forgetKey").addEventListener("click", async () => {
+  if (!await ask("Forget the key?", "This browser will forget your access key. You can also delete it on GitHub under Settings &rarr; Developer settings &rarr; Fine-grained tokens.", "Forget", true)) return;
+  store.del("hub.token"); store.del("hub.repo"); TOKEN = ""; route(); toast("Key forgotten");
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("modal").classList.contains("on")) $("mCancel").click(); });
+window.addEventListener("beforeunload", e => { if (rules && draft !== rules.text){ e.preventDefault(); e.returnValue = ""; } });
+setInterval(() => { if (TOKEN && document.visibilityState === "visible") loadAll(); }, 5 * 60 * 1000);
+
+$("repo").value = REPO;
+route(); loadAll();
+}
+</script>
+</body>
+</html>
