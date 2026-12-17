@@ -278,6 +278,12 @@ button.row{width:100%;text-align:left;cursor:pointer;transition:background .15s}
         </div>
       </div>
 
+      <div class="card" id="unsubCard" style="margin-top:18px" hidden>
+        <h2><i class="ti ti-mail-x"></i> Unsubscribes</h2>
+        <p class="sub" id="unsubNote">Senders you picked to unsubscribe from.</p>
+        <div class="rows" id="unsubRows"></div>
+      </div>
+
       <div class="grid g-2 solo" id="bottomRow" style="margin-top:18px">
         <div class="card lime">
           <h2><i class="ti ti-clock-hour-4"></i> GitHub minutes this month</h2>
@@ -434,7 +440,9 @@ function demoResponse(path, opts){
             { sender: "Grocer <orders@grocer.example>", count: 30, example: "Your order has been dispatched" },
             { sender: "Shop <receipts@shop.example>", count: 17, example: "Receipt for your purchase" }] }] },
       unsorted: [{ sender: "Alex Taylor <alex@client.example>", count: 3, account: "ionos", example: "Weekly report" }, { sender: "Bank <alerts@bank.example>", count: 2, account: "gmail", example: "Direct Debit set up" }],
-      history: hist },
+      history: hist,
+      unsubscribes: [{ sender: "deals@travel.example", status: "would", note: "Supports one-click - will unsubscribe once you go live", test: true },
+                     { sender: "hello@coffee.example", status: "manual", note: "No one-click unsubscribe - use the link in your weekly summary", test: true }] },
     rules: { content: btoa(yaml), sha: "demo" },
     runs: { workflow_runs: hist.slice(-12).reverse().map((h, i) => ({ id: h.run_id, status: "completed", conclusion: "success", event: i % 4 ? "schedule" : "workflow_dispatch",
       created_at: h.at, run_started_at: h.at, updated_at: new Date(new Date(h.at).getTime() + 24000).toISOString(), html_url: "https://github.com" })) },
@@ -532,6 +540,7 @@ const PICKED_NOTE = "  # Picked by you in the Inbox hub: exact addresses that wi
 const SPECIAL = {
   "__bin": { label: "Bin it (binned after 10 minutes)", name: "Bin", rule: { delete_after: "10m" } },
   "__keep": { label: "Never touch (left in the inbox)", name: "Never touch", rule: { action: "keep" } },
+  "__unsub": { label: "Unsubscribe (and bin their emails after a day)", name: "Unsubscribe", rule: { unsubscribe: true, delete_after: "1d" } },
 };
 const senderKey = s => (String(s).match(/<([^>]+)>/)?.[1] || String(s)).trim().toLowerCase();
 const senderName = s => String(s).replace(/<.*>/, "").replace(/"/g, "").trim() || senderKey(s);
@@ -549,6 +558,7 @@ function moveTargets(text){
 function pickedRuleLines(name, r){
   const out = [`  - name: ${name}`, `    match: { from: [] }`];
   if (r.accounts?.length) out.push(`    accounts: [${r.accounts.join(", ")}]`);
+  if (r.unsubscribe) out.push(`    unsubscribe: true`);
   if (r.flag) out.push(`    flag: true`);
   if (r.action === "keep") out.push(`    action: keep`);
   if (r.move_to) out.push(`    move_to: ${r.move_to}`);
@@ -712,6 +722,20 @@ function renderOverview(){
     : `<div class="row"><span class="tick ok"><i class="ti ti-check"></i></span><span class="grow">No problems</span></div>`;
   $("probCard").hidden = !probs.length;
   $("bottomRow").classList.toggle("solo", !probs.length);
+
+  // unsubscribes: from the status file, plus senders picked in rules.yaml that haven't been tried yet
+  const done = Object.fromEntries((status.unsubscribes || []).map(u => [u.sender.toLowerCase(), u]));
+  const pickedUnsub = rules ? parsedRules(rules.text).filter(r => r.unsubscribe).flatMap(r => fromsOf(r).map(f => f.toLowerCase())) : [];
+  const ulist = [...new Set([...pickedUnsub, ...Object.keys(done)])];
+  const U = { done: ["ok", "ti-check", "Unsubscribed"], would: ["warn", "ti-flask", "Ready (test mode)"], manual: ["skip", "ti-hand-finger", "Do it by hand"],
+              failed: ["bad", "ti-alert-triangle", "Failed - retrying"], not_found: ["skip", "ti-search", "No email found yet"] };
+  $("unsubCard").hidden = !ulist.length;
+  $("unsubNote").textContent = live ? "Senders you picked. One-click unsubscribes happen on the next run." : "Senders you picked. In test mode it only checks they support one-click unsubscribe - it unsubscribes once you go live.";
+  $("unsubRows").innerHTML = ulist.map(a => {
+    const u = done[a], [cls, icon, label] = u ? (U[u.status] || ["skip", "ti-help", u.status]) : ["skip", "ti-clock", "Waiting for next run"];
+    return `<div class="row"><span class="tick ${cls}"><i class="ti ${icon}"></i></span>
+      <span class="grow">${esc(a)}<small>${esc(u?.note || "Checked on the next run")}</small></span><span class="pill ${cls}">${esc(label)}</span></div>`;
+  }).join("");
   $("heroProbs").hidden = false;
   $("heroProbs").innerHTML = probs.length ? `<i class="ti ti-alert-triangle"></i> ${probs.length} problem${probs.length > 1 ? "s" : ""}` : `<i class="ti ti-check"></i> No problems`;
 }
@@ -727,6 +751,7 @@ function ruleSentence(r){
   const dur = s => { const mm = String(s).match(/(\d+)\s*([mhdw])/); if (!mm) return s; const u = { m: "minute", h: "hour", d: "day", w: "week" }[mm[2]]; return `${mm[1]} ${u}${mm[1] === "1" ? "" : "s"}`; };
   if (r.move_to) what = (what ? what + ", " : "") + `Filed into ${r.move_to}`;
   if (r.delete_after) what = (what ? what + ", binned" : "Binned") + ` after ${dur(r.delete_after)}`;
+  if (r.unsubscribe) what = "Unsubscribed (one-click, once live), " + what.charAt(0).toLowerCase() + what.slice(1);
   return { when: parts.join(" &middot; ") || "-", what, where: r.accounts?.length ? "Only " + r.accounts.join(", ") : "All mailboxes" };
 }
 function renderRules(){
