@@ -291,8 +291,25 @@ button.row{width:100%;text-align:left;cursor:pointer;transition:background .15s}
         </div>
         <div class="card">
           <h2><i class="ti ti-user-question"></i> Senders with no rule yet</h2>
-          <p class="sub">Tap to make them important (starred everywhere) or a work contact (IONOS, never touched).</p>
+          <p class="sub" id="unsortedNote">Tap to make them important (starred everywhere) or a work contact (IONOS, never touched).</p>
           <div class="rows" id="unsortedRows"></div>
+          <button class="btn sm dark" id="unsortedAll" style="margin-top:12px" hidden><i class="ti ti-list"></i> <span id="unsortedAllLabel">See every sender</span></button>
+        </div>
+      </div>
+
+      <div class="card" id="backlogCard" style="margin-top:18px" hidden>
+        <h2><i class="ti ti-inbox"></i> Inbox backlog</h2>
+        <p class="sub" id="backlogNote"></p>
+        <div class="grid g-3" id="backlogBoxes" style="margin-top:14px"></div>
+        <hr>
+        <div class="person">
+          <div class="avatar" style="background:var(--lime2)" aria-hidden="true"><i class="ti ti-archive"></i></div>
+          <div style="flex:1"><b>Archive old mail with no rule</b><div class="sub" id="archiveNote">Off</div></div>
+          <select class="mv" id="archiveAfter" aria-label="Archive mail older than">
+            <option value="3">older than 3 months</option><option value="6">older than 6 months</option>
+            <option value="12">older than 1 year</option><option value="24">older than 2 years</option>
+          </select>
+          <button class="toggle" id="archiveToggle" role="switch" aria-checked="false" aria-label="Archive old mail with no rule"></button>
         </div>
       </div>
 
@@ -491,6 +508,17 @@ function demoResponse(path, opts){
       history: hist,
       unsubscribes: [{ sender: "deals@travel.example", status: "would", note: "Supports one-click - will unsubscribe once you go live", test: true },
                      { sender: "hello@coffee.example", status: "manual", note: "No one-click unsubscribe - use the link in your weekly summary", test: true }],
+      backlog: { full_at: iso(300), live: false, archive_old: false, archive_after_months: 6, scan_days: 90, no_rule_sender_count: 214,
+        accounts: { gmail: { inbox: 2140, old: 1810, sortable: 960, no_rule: 640, archivable: 410 },
+                    ionos: { inbox: 312, old: 250, sortable: 40, no_rule: 95, archivable: 60 },
+                    outlook: { inbox: 3875, old: 3300, sortable: 2410, no_rule: 1120, archivable: 870 } },
+        no_rule_senders: [
+          { sender: "Old Forum <digest@forum.example>", count: 220, account: "outlook", example: "Weekly digest: 14 new posts" },
+          { sender: "School <office@school.example>", count: 96, account: "gmail", example: "Term dates" },
+          { sender: "Landlord <lettings@homes.example>", count: 41, account: "gmail", example: "Inspection booked" },
+          { sender: "Alex Taylor <alex@client.example>", count: 30, account: "ionos", example: "Weekly report" },
+          { sender: "Dentist <reminders@dental.example>", count: 12, account: "outlook", example: "Appointment reminder" },
+          { sender: "Bank <alerts@bank.example>", count: 9, account: "gmail", example: "Direct Debit set up" }] },
       recent_binned_total: 4,
       recent_binned: [
         { id: "d1", when: iso(70), account: "gmail", from: "Example Shop <news@shop.example>", subject: "Last chance: 30% off everything", rule: "Newsletters & promos", restored: "" },
@@ -586,6 +614,16 @@ function setFromList(text, name, list){
   const i = fromLineIndex(text, name); if (i < 0) throw new Error(`Can't edit "${name}" here`);
   const lines = text.split("\n"), m = lines[i].match(FROM_LINE);
   lines[i] = `${m[1]}match: { from: [${list.map(s => JSON.stringify(s)).join(", ")}] }`;
+  return lines.join("\n");
+}
+// set (or add) a simple value under "settings:" without touching anything else
+function setSetting(text, key, value){
+  const re = new RegExp(`^(\\s+${key}:\\s*)([^#\\n]*?)(\\s*(#.*)?)$`, "m");
+  if (re.test(text)) return text.replace(re, `$1${value}$3`);
+  const lines = text.split("\n"), i = lines.findIndex(l => /^settings:\s*(#.*)?$/.test(l));
+  if (i < 0) throw new Error("Couldn't find the settings section");
+  const indent = (lines.slice(i + 1).find(l => /^\s+\S/.test(l)) || "  ").match(/^\s*/)[0] || "  ";
+  lines.splice(i + 1, 0, `${indent}${key}: ${value}`);
   return lines.join("\n");
 }
 function setLive(text, on){
@@ -712,6 +750,7 @@ function renderOverview(){
   $("nextRun").textContent = isPaused() ? "Paused - switch Hourly runs back on to restart" : nextRunText();
   renderPause();
   renderBinned();
+  renderBacklog();
 
   const hero = $("hero");
   if (!status){
@@ -856,6 +895,63 @@ function renderBinned(){
   $("restoreBtn").disabled = !restoreSel.size;
 }
 
+// ---------- inbox backlog + archive switch + every sender with no rule ----------
+const settingOf = (text, key) => { try{ return ((jsyaml.load(text) || {}).settings || {})[key]; }catch{ return undefined; } };
+function noRuleList(){
+  const b = status?.backlog || {};
+  if (b.no_rule_senders?.length) return { senders: b.no_rule_senders, all: b.no_rule_sender_count ?? b.no_rule_senders.length, whole: true };
+  const u = status?.unsorted || [];
+  return { senders: u, all: status?.unsorted_total ?? u.length, whole: false };
+}
+function renderBacklog(){
+  const b = status?.backlog || {}, accts = b.accounts || {};
+  const names = ACCTS.filter(([k]) => accts[k]);
+  $("backlogCard").hidden = !names.length;
+  // "see every sender" button on the no-rule card
+  const nr = noRuleList();
+  $("unsortedAll").hidden = !nr.senders.length;
+  $("unsortedAllLabel").textContent = `See all ${pretty(nr.all)} sender${nr.all === 1 ? "" : "s"}${nr.whole ? " in your inboxes" : ""}`;
+  $("unsortedNote").textContent = nr.whole
+    ? "Senders in your inboxes that no rule catches, most emails first. Star or file them here, or see them all to move many at once."
+    : "Tap to make them important (starred everywhere) or a work contact (IONOS, never touched).";
+  if (!names.length) return;
+
+  const live = draft ? isLive(draft) : !!b.live;
+  const sortable = names.reduce((n, [k]) => n + (accts[k].sortable || 0), 0);
+  const noRule = names.reduce((n, [k]) => n + (accts[k].no_rule || 0), 0);
+  const full = b.full_at ? new Date(b.full_at) : null;
+  $("backlogNote").textContent = (sortable
+      ? `${pretty(sortable)} older email${sortable === 1 ? "" : "s"} match a rule but are older than the hourly run looks back. ${live ? "A deep clean runs each night at about 03:17 until they're gone - or press Deep clean." : "Once you go live, a deep clean runs each night until they're gone."}`
+      : "Nothing old left for your rules to clear.")
+    + (noRule ? ` ${pretty(noRule)} have no rule - give their senders one, or switch on the archive below.` : "")
+    + (full ? ` Fully counted ${ago(b.full_at)}.` : "");
+  $("backlogBoxes").innerHTML = names.map(([k, label, icon]) => {
+    const a = accts[k];
+    return `<div class="box">
+      <div class="head"><span class="ic logo-${k}"><img src="${LOGOS[k]}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<i class=&quot;ti ${icon}&quot;></i>'"></span>${a.error ? `<span class="pill bad">Couldn't count</span>` : ""}</div>
+      <span class="name">${label}</span>
+      <span class="total">${a.inbox == null ? "-" : pretty(a.inbox)}</span>
+      <span class="unit">in the inbox</span>
+      <div class="split">
+        <div><b>${pretty(a.old)}</b><span>old</span></div>
+        <div><b>${pretty(a.sortable)}</b><span>to clear</span></div>
+        <div><b>${pretty(a.no_rule)}</b><span>no rule</span></div>
+      </div>
+    </div>`;
+  }).join("");
+
+  const text = draft || rules?.text || "";
+  const on = settingOf(text, "archive_old") === true, months = String(settingOf(text, "archive_after_months") || 6);
+  const archivable = names.reduce((n, [k]) => n + (accts[k].archivable || 0), 0);
+  $("archiveToggle").setAttribute("aria-checked", String(on));
+  $("archiveToggle").disabled = !rules;
+  if (on || !$("archiveAfter").dataset.touched) $("archiveAfter").value = ["3", "6", "12", "24"].includes(months) ? months : "6";
+  const results = names.map(([k, label]) => accts[k].archive_result ? `${label}: ${accts[k].archive_result}` : "").filter(Boolean).join(", ");
+  $("archiveNote").textContent = !on
+    ? `Off. Turn on to move old emails no rule catches into an "Archive" folder (never binned, still searchable; starred ones stay).${archivable ? ` About ${pretty(archivable)} would move.` : ""}`
+    : `${live ? "On" : "On (test mode - only counts)"}: once a day, up to 2,000 per inbox.${results ? " Last time: " + results + "." : ""}`;
+}
+
 // ---------- rule tester: same matching as the sorter (first match wins) ----------
 function whichRule(text, { account, from, subject, unsub }){
   const f = from.toLowerCase(), s = subject.toLowerCase();
@@ -925,12 +1021,19 @@ function renderRules(){
 }
 // ---------- the "every sender" pop-up ----------
 function openSheet(ri){
-  const r = status?.since_summary?.rules?.[ri]; if (!r) return;
+  const r = status?.since_summary?.rules?.[ri]; if (r) openSheetFor(r);
+}
+function openNoRuleSheet(){
+  const nr = noRuleList(); if (!nr.senders.length) return;
+  openSheetFor({ rule: "__norule", title: "Senders with no rule", action: "none", senders: nr.senders, sender_count: nr.all,
+    total: nr.senders.reduce((n, s) => n + (s.count || 0), 0) });
+}
+function openSheetFor(r){
   sheetRule = r; sheetSel.clear();
-  const icons = { binned: "ti-trash", filed: "ti-folder", flagged: "ti-star" };
+  const icons = { binned: "ti-trash", filed: "ti-folder", flagged: "ti-star", none: "ti-user-question" };
   $("sIcon").innerHTML = `<i class="ti ${icons[r.action] || "ti-check"}"></i>`;
-  $("sEyebrow").textContent = `${pretty(r.total)} emails ${r.action}`;
-  $("sTitle").textContent = r.rule;
+  $("sEyebrow").textContent = r.rule === "__norule" ? `${pretty(r.total)} emails in the top ${pretty(r.senders.length)} senders` : `${pretty(r.total)} emails ${r.action}`;
+  $("sTitle").textContent = r.title || r.rule;
   renderSheet();
   $("sheet").classList.add("on");
   $("sClose").focus();
@@ -940,7 +1043,9 @@ function renderSheet(){
   const r = sheetRule; if (!r) return;
   const list = r.senders || r.top || [], shown = list.length, all = r.sender_count ?? shown;
   const live = rules ? isLive(rules.text) : false;
-  $("sNote").textContent = (r.senders ? "" : "This list is short because the sorter hasn't run since the hub was updated. ")
+  $("sNote").textContent = r.rule === "__norule"
+    ? `No rule catches these yet, so they stay in the inbox. Pick where each should go, or select several and move them together. Tick means "leave it in the inbox". Nothing changes until you press Save.` + (all > shown ? ` Showing the top ${shown} of ${pretty(all)} senders.` : "")
+    : (r.senders ? "" : "This list is short because the sorter hasn't run since the hub was updated. ")
     + `Tick the ones that ${live ? "are" : "would be"} right, or move a sender somewhere else. Nothing changes until you press Save.`
     + (all > shown ? ` Showing the top ${shown} of ${pretty(all)} senders.` : "");
   const opts = rules ? moveTargets(draft) : [];
@@ -1083,6 +1188,39 @@ $("liveToggle").addEventListener("click", async () => {
     draft = changedDraft ? setLive(draft, goLive) : rules.text;
     renderOverview(); renderRules(); toast(goLive ? "Live from the next run" : "Back in test mode");
   }catch(e){ toast("Couldn't save: " + e.message); }
+});
+
+$("unsortedAll").addEventListener("click", openNoRuleSheet);
+// settings that save straight away (like the Live switch), keeping any unsaved rule edits
+async function saveSettings(edit, message){
+  const fresh = await getRules();
+  const sha = await putRules(edit(fresh.text), fresh.sha, message);
+  const changedDraft = draft !== rules.text;
+  rules = { text: edit(fresh.text), sha };
+  draft = changedDraft ? edit(draft) : rules.text;
+  renderOverview(); renderRules();
+}
+$("archiveToggle").addEventListener("click", async () => {
+  if (!rules) return;
+  const on = settingOf(rules.text, "archive_old") !== true, months = $("archiveAfter").value;
+  const label = $("archiveAfter").selectedOptions[0].textContent;
+  const live = isLive(rules.text);
+  const ok = await ask(on ? "Archive old mail with no rule?" : "Stop archiving?",
+    on ? `Once a day, inbox emails <b>${esc(label)}</b> that no rule catches move to a folder called <b>Archive</b> - up to 2,000 per inbox each day. Starred emails stay put. Nothing is binned, and you can still search them.${live ? "" : "<br><br>You're in test mode, so for now it only counts them."}`
+       : "Old emails stay in the inbox from now on. Anything already archived stays in Archive.",
+    on ? "Turn on" : "Turn off");
+  if (!ok) return;
+  try{
+    await saveSettings(t => setSetting(setSetting(t, "archive_after_months", months), "archive_old", on), on ? "Archive old mail with no rule (from Inbox hub)" : "Stop archiving old mail (from Inbox hub)");
+    toast(on ? "On from the next full count (about once a day)" : "Archiving off");
+  }catch(e){ toast("Couldn't save: " + e.message); }
+});
+$("archiveAfter").addEventListener("change", async () => {
+  $("archiveAfter").dataset.touched = "1";
+  if (!rules) return;
+  if (settingOf(rules.text, "archive_old") !== true) return;   // only saved when the switch is on (it's saved with it otherwise)
+  try{ await saveSettings(t => setSetting(t, "archive_after_months", $("archiveAfter").value), "Change archive age (from Inbox hub)"); toast("Saved"); }
+  catch(e){ toast("Couldn't save: " + e.message); }
 });
 
 $("pauseToggle").addEventListener("click", async () => {
