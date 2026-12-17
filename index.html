@@ -68,7 +68,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .chip.dark{background:var(--ink);color:#fff}
 .hero .big{font-size:clamp(38px,6vw,64px);font-weight:800;line-height:1;letter-spacing:-.03em;margin:auto 0 10px;position:relative;z-index:2;text-shadow:0 2px 20px rgba(0,0,0,.08)}
 .hero .lede{max-width:46ch;font-size:15px;position:relative;z-index:2;margin:0}
-.bars{position:absolute;left:46%;right:0;bottom:0;height:58%;display:flex;align-items:flex-end;gap:5px;padding:0 22px 0 0;z-index:1;pointer-events:none;
+.bars{position:absolute;left:46%;right:0;bottom:0;height:58%;display:flex;align-items:flex-end;gap:7px;padding:0 22px 0 0;z-index:1;pointer-events:none;
   -webkit-mask-image:linear-gradient(to right,transparent,#000 22%);mask-image:linear-gradient(to right,transparent,#000 22%)}
 .bars span{flex:1;border-radius:6px 6px 0 0;background:linear-gradient(to top,rgba(255,255,255,.04),rgba(255,255,255,.34))}
 .bars span.fail{background:linear-gradient(to top,rgba(255,255,255,.05),rgba(120,0,0,.35))}
@@ -537,7 +537,7 @@ function renderOverview(){
     $("heroTitle").textContent = n ? "All tidy" : "Nothing sorted";
     $("heroLede").textContent = n ? `${n} inbox${n > 1 ? "es" : ""} checked${run.sorting_seconds != null ? " in " + run.sorting_seconds + "s" : ""}.` : "No mailbox was checked in the last run.";
   }
-  const hist = (status.history || []).slice(-40), max = Math.max(1, ...hist.map(h => h.actions || 0));
+  const hist = (status.history || []).slice(-24), max = Math.max(1, ...hist.map(h => h.actions || 0));
   $("heroBars").innerHTML = hist.map(h => {
     const failed = Object.values(h.accounts || {}).includes("failed");
     return `<span class="${failed ? "fail" : ""}" style="height:${Math.round(18 + 82 * (h.actions || 0) / max)}%"></span>`;
@@ -556,7 +556,7 @@ function renderOverview(){
       <div class="head"><span class="ic"><i class="ti ${icon}"></i></span>${pill}</div>
       <span class="name">${label}</span>
       <span class="total">${pretty(total)}</span>
-      <span class="unit">emails ${live ? "sorted" : "it would sort"} since the summary</span>
+      <span class="unit">${live ? "sorted" : "would sort"} since summary</span>
       <div class="split">
         <div><b>${pretty(c.binned)}</b><span>binned</span></div>
         <div><b>${pretty(c.filed)}</b><span>filed</span></div>
