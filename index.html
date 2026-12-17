@@ -14,10 +14,11 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <style>
 :root{
-  --ink:#141414;--muted:#8a8a86;--line:#ececea;--card:#fff;--soft:#f4f4f1;
-  --lime:#c9ef8f;--lime2:#e8f8d0;--lime-ink:#3d5a0e;--peach:#f4b48c;--coral:#ef8f6e;
+  --ink:#141414;--muted:#66665f;--line:#ececea;--card:#fff;--soft:#f4f4f1;
+  --lime:#c9ef8f;--lime2:#e8f8d0;--lime-ink:#3d5a0e;--peach:#f4b48c;--peach2:#fde7d9;--coral:#ef8f6e;
   --red:#e5484d;--red-soft:#fde8e8;--amber-soft:#fdf1dc;--amber-ink:#8a5a00;
-  --r-xl:40px;--r-lg:28px;--r-md:18px;--r-pill:999px;
+  --r-xl:40px;--r-lg:30px;--r-md:18px;--r-pill:999px;
+  --shadow:0 1px 2px rgba(70,55,20,.04),0 10px 30px -8px rgba(70,55,20,.10);
   color-scheme:light;
 }
 *{box-sizing:border-box;min-width:0}
@@ -31,8 +32,10 @@ button{cursor:pointer;border:0;background:none}
 a{color:inherit}
 :focus-visible{outline:3px solid #141414;outline-offset:3px;border-radius:12px}
 .shell{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;max-width:1320px;margin:0 auto;padding:22px;min-height:100%}
-.rail{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 0;border-radius:var(--r-xl);background:rgba(255,255,255,.35);backdrop-filter:blur(10px)}
-.logo{width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:26px;margin-bottom:auto}
+.rail{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 0;border-radius:var(--r-xl);background:rgba(255,255,255,.35);backdrop-filter:blur(10px);
+  position:sticky;top:22px;height:calc(100vh - 44px);max-height:760px;align-self:start}
+.logo{width:58px;height:58px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:26px}
+.nav a{box-shadow:var(--shadow)}
 .nav{display:flex;flex-direction:column;gap:14px;margin:auto 0}
 .nav a{width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:23px;text-decoration:none;transition:transform .15s}
 .nav a:hover{transform:scale(1.06)}
@@ -44,7 +47,9 @@ a{color:inherit}
 .g-hero{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .g-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .g-2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.card{background:var(--card);border-radius:var(--r-lg);padding:26px}
+.card{background:var(--card);border-radius:var(--r-lg);padding:26px;box-shadow:var(--shadow)}
+.card.lime{background:var(--lime)}
+.card.lime .sub{color:#33421c}
 .card h2{font-size:19px;font-weight:700;margin:0 0 4px;display:flex;align-items:center;gap:10px}
 .card h2 i{font-size:21px}
 .eyebrow{color:var(--muted);font-size:14px;margin:0 0 6px}
@@ -63,28 +68,46 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .chip.dark{background:var(--ink);color:#fff}
 .hero .big{font-size:clamp(38px,6vw,64px);font-weight:800;line-height:1;letter-spacing:-.03em;margin:auto 0 10px;position:relative;z-index:2;text-shadow:0 2px 20px rgba(0,0,0,.08)}
 .hero .lede{max-width:46ch;font-size:15px;position:relative;z-index:2;margin:0}
-.bars{position:absolute;left:0;right:0;bottom:0;height:62%;display:flex;align-items:flex-end;gap:5px;padding:0 18px;z-index:1;pointer-events:none}
-.bars span{flex:1;border-radius:6px 6px 0 0;background:linear-gradient(to top,rgba(255,255,255,.05),rgba(255,255,255,.42))}
+.bars{position:absolute;left:46%;right:0;bottom:0;height:58%;display:flex;align-items:flex-end;gap:5px;padding:0 22px 0 0;z-index:1;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 22%);mask-image:linear-gradient(to right,transparent,#000 22%)}
+.bars span{flex:1;border-radius:6px 6px 0 0;background:linear-gradient(to top,rgba(255,255,255,.04),rgba(255,255,255,.34))}
 .bars span.fail{background:linear-gradient(to top,rgba(255,255,255,.05),rgba(120,0,0,.35))}
-.box{display:flex;align-items:center;gap:14px;padding:18px;border-radius:var(--r-lg);background:var(--card)}
-.box .meta{flex:1}
-.box b{font-weight:700;display:block}
+.box{display:flex;flex-direction:column;gap:2px;padding:18px 18px 16px;border-radius:var(--r-lg);background:var(--card);box-shadow:var(--shadow)}
+.box .head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.box .ic{width:40px;height:40px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:19px;flex:none}
+.box .name{font-weight:700;font-size:15px}
+.box .total{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.box .unit{color:var(--muted);font-size:13px}
+.box .split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.box .split b{display:block;font-size:15px;font-weight:700;line-height:1.2}
+.box .split span{color:var(--muted);font-size:12px}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:var(--r-pill);font-size:13px;font-weight:600;white-space:nowrap}
 .ok{background:var(--lime2);color:var(--lime-ink)}
 .bad{background:var(--red-soft);color:#a3171c}
 .skip{background:var(--soft);color:var(--muted)}
 .warn{background:var(--amber-soft);color:var(--amber-ink)}
-.stripes{height:42px;border-radius:var(--r-md);background:repeating-linear-gradient(115deg,var(--lime2) 0 7px,#f6fbef 7px 14px);overflow:hidden;position:relative}
-.stripes>i{position:absolute;inset:0 auto 0 0;border-radius:var(--r-md);background:repeating-linear-gradient(115deg,var(--lime) 0 7px,#dcf5b6 7px 14px)}
+.stripes{height:44px;border-radius:var(--r-md);background:rgba(255,255,255,.6);overflow:hidden;position:relative}
+.stripes>i{position:absolute;inset:0 auto 0 0;min-width:14px;border-radius:var(--r-md);background:repeating-linear-gradient(115deg,var(--ink) 0 7px,#3b3b38 7px 14px);transition:width .6s ease}
+.card:not(.lime) .stripes{background:var(--soft)}
+.card:not(.lime) .stripes>i{background:repeating-linear-gradient(115deg,var(--lime) 0 7px,#dcf5b6 7px 14px)}
 .num{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.num.xl{font-size:56px;letter-spacing:-.04em}
 .rows{display:flex;flex-direction:column;gap:9px;margin-top:14px}
 .row{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:16px;background:var(--soft);font-weight:600;font-size:15px}
-.row .r{margin-left:auto;color:var(--muted);font-weight:500;font-size:13px;white-space:nowrap}
-.row .tick{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:15px;flex:none}
+.row .r{margin-left:auto;color:var(--muted);font-weight:500;font-size:13px;white-space:nowrap;text-align:right;line-height:1.15}
+.row .r b{display:block;color:var(--ink);font-size:20px;font-weight:800;letter-spacing:-.02em}
+.row .tick{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:16px;flex:none}
+.row .tick.t-binned{background:var(--peach2);color:#9a4a1e}
+.row .tick.t-flagged{background:var(--lime);color:#2b3d0c}
+.row .tick.ok{background:var(--lime)}
+.row .tick.bad{background:var(--red-soft);color:#a3171c}
+.row .tick.warn{background:var(--amber-soft);color:var(--amber-ink)}
+.row .chev{color:var(--muted);font-size:18px;flex:none}
+a.row{transition:background .15s}a.row:hover{background:#ebebe6}
 .row small{display:block;font-weight:500;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .grow{flex:1;overflow:hidden}
 .btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:var(--r-pill);background:var(--soft);font-weight:700;font-size:15px;text-decoration:none;transition:background .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;white-space:nowrap;border-radius:var(--r-pill);background:var(--soft);font-weight:700;font-size:15px;text-decoration:none;transition:background .15s}
 .btn:hover{background:#ebebe6}
 .btn.dark{background:var(--ink);color:#fff}.btn.dark:hover{background:#333}
 .btn.lime{background:var(--lime);color:#17260a}.btn.lime:hover{background:#bde57d}
@@ -124,10 +147,13 @@ code{background:var(--soft);padding:2px 7px;border-radius:7px;font-size:14px}
 .dots i{width:10px;height:10px;border-radius:50%;display:block;background:#d5d5d0}
 .dots i.ok{background:#8fcf4a}.dots i.bad{background:var(--red)}
 .connect{max-width:640px;margin:0 auto}
-@media(max-width:1020px){.g-hero,.g-3{grid-template-columns:minmax(0,1fr)}.g-2{grid-template-columns:minmax(0,1fr)}}
+.g-2.solo{grid-template-columns:minmax(0,1fr)}
+.mins{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:14px 0 14px}
+@media(max-width:1020px){.g-hero{grid-template-columns:minmax(0,1fr)}.g-2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.g-3{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:720px){
   .shell{grid-template-columns:minmax(0,1fr);padding:10px 10px 96px;gap:10px}
-  .rail{position:fixed;left:10px;right:10px;bottom:10px;z-index:10;flex-direction:row;padding:8px;justify-content:center;background:rgba(255,255,255,.7)}
+  .rail{position:fixed;top:auto;height:auto;left:10px;right:10px;bottom:10px;z-index:10;flex-direction:row;padding:8px;justify-content:center;background:rgba(255,255,255,.7)}
   .logo,.rail .spacer{display:none}
   .nav{flex-direction:row;margin:0}
   .nav a{width:52px;height:52px}
@@ -199,7 +225,7 @@ code{background:var(--soft);padding:2px 7px;border-radius:7px;font-size:14px}
             <button class="btn dark" data-run="sort"><i class="ti ti-player-play"></i> Sort now</button>
             <button class="btn" data-run="sort-and-send-summary-now"><i class="ti ti-send"></i> Send summary</button>
             <button class="btn" data-run="deep-clean"><i class="ti ti-history"></i> Deep clean</button>
-            <button class="btn" data-run="connect-outlook"><i class="ti ti-plug"></i> Reconnect Outlook</button>
+            <button class="btn" data-run="connect-outlook"><i class="ti ti-plug"></i> Outlook login</button>
           </div>
         </div>
         <div class="grid" style="align-content:start">
@@ -207,6 +233,7 @@ code{background:var(--soft);padding:2px 7px;border-radius:7px;font-size:14px}
             <div class="top">
               <span class="chip" id="heroMode">Test mode</span>
               <span class="chip" id="heroAge">Loading...</span>
+              <span class="chip" id="heroProbs" hidden></span>
               <button class="round" id="refreshBtn" style="margin-left:auto;background:rgba(255,255,255,.3);border:0;color:#fff" aria-label="Refresh"><i class="ti ti-refresh"></i></button>
             </div>
             <div class="bars" id="heroBars" aria-hidden="true"></div>
@@ -230,15 +257,17 @@ code{background:var(--soft);padding:2px 7px;border-radius:7px;font-size:14px}
         </div>
       </div>
 
-      <div class="grid g-2" style="margin-top:18px">
-        <div class="card">
+      <div class="grid g-2 solo" id="bottomRow" style="margin-top:18px">
+        <div class="card lime">
           <h2><i class="ti ti-clock-hour-4"></i> GitHub minutes this month</h2>
-          <p class="sub">inbox-sorter only, estimated from its runs. Free allowance: 2,000, shared by all your private repos.</p>
-          <div style="display:flex;align-items:baseline;gap:8px;margin:16px 0 12px"><span class="num" id="minUsed">-</span><span class="sub">/ 2,000 minutes</span></div>
+          <p class="sub">inbox-sorter only, estimated from its runs. The free 2,000 are shared by all your private repos.</p>
+          <div class="mins">
+            <div style="display:flex;align-items:baseline;gap:8px"><span class="num xl" id="minUsed">-</span><span class="sub">/ 2,000 minutes</span></div>
+            <p class="sub" id="minNote" style="margin:0 0 8px;font-weight:600"></p>
+          </div>
           <div class="stripes"><i id="minBar" style="width:0%"></i></div>
-          <p class="sub" id="minNote" style="margin-top:10px"></p>
         </div>
-        <div class="card">
+        <div class="card" id="probCard" hidden>
           <h2><i class="ti ti-alert-circle"></i> Problems</h2>
           <div class="rows" id="problemRows"></div>
         </div>
@@ -522,19 +551,26 @@ function renderOverview(){
     else if (a?.status === "ok") pill = `<span class="pill ok"><i class="ti ti-check"></i> OK</span>`;
     else if (a?.status === "skipped") pill = `<span class="pill skip">Skipped</span>`;
     else if (key === "outlook" && status.outlook_connected) pill = `<span class="pill ok"><i class="ti ti-check"></i> Connected</span>`;
-    return `<div class="box" style="flex-direction:column;align-items:flex-start">
-      <div style="display:flex;width:100%;align-items:center;gap:10px"><span class="avatar" style="width:42px;height:42px;font-size:19px"><i class="ti ${icon}"></i></span><b style="flex:1">${label}</b></div>
-      ${pill}
-      <span class="sub">${pretty(c.binned)} binned &middot; ${pretty(c.filed)} filed &middot; ${pretty(c.flagged)} flagged</span>
+    const total = (c.binned || 0) + (c.filed || 0) + (c.flagged || 0);
+    return `<div class="box">
+      <div class="head"><span class="ic"><i class="ti ${icon}"></i></span>${pill}</div>
+      <span class="name">${label}</span>
+      <span class="total">${pretty(total)}</span>
+      <span class="unit">emails ${live ? "sorted" : "it would sort"} since the summary</span>
+      <div class="split">
+        <div><b>${pretty(c.binned)}</b><span>binned</span></div>
+        <div><b>${pretty(c.filed)}</b><span>filed</span></div>
+        <div><b>${pretty(c.flagged)}</b><span>flagged</span></div>
+      </div>
     </div>`;
   }).join("");
 
   const rs = status.since_summary?.rules || [];
   const verb = { binned: "ti-trash", filed: "ti-folder", flagged: "ti-star" };
   $("sinceNote").textContent = `What the sorter ${live ? "did" : "would do"} since the last daily email${status.last_summary_date ? " (" + status.last_summary_date + ")" : ""}.`;
-  $("sinceRows").innerHTML = rs.length ? rs.map(r => `<div class="row"><span class="tick"><i class="ti ${verb[r.action] || "ti-check"}"></i></span>
+  $("sinceRows").innerHTML = rs.length ? rs.map(r => `<div class="row"><span class="tick t-${esc(r.action)}"><i class="ti ${verb[r.action] || "ti-check"}"></i></span>
     <span class="grow">${esc(r.rule)}<small>${esc(r.top.map(t => t.sender.replace(/<.*>/, "").replace(/"/g, "").trim() || t.sender).slice(0, 3).join(", "))}</small></span>
-    <span class="r">${pretty(r.total)} ${esc(r.action)}</span></div>`).join("") : `<p class="empty">All quiet since the last summary.</p>`;
+    <span class="r"><b>${pretty(r.total)}</b>${esc(r.action)}</span></div>`).join("") : `<p class="empty">All quiet since the last summary.</p>`;
 
   const un = status.unsorted || [];
   $("unsortedRows").innerHTML = un.length ? un.slice(0, 12).map((u, i) => `<div class="row">
@@ -549,6 +585,10 @@ function renderOverview(){
   if (run.summary_failed) probs.push({ t: "Summary email failed to send", d: "", cls: "bad", icon: "ti-mail-off" });
   $("problemRows").innerHTML = probs.length ? probs.map(p => `<div class="row"><span class="tick ${p.cls}"><i class="ti ${p.icon}"></i></span><span class="grow">${esc(p.t)}<small>${esc(p.d)}</small></span></div>`).join("")
     : `<div class="row"><span class="tick ok"><i class="ti ti-check"></i></span><span class="grow">No problems</span></div>`;
+  $("probCard").hidden = !probs.length;
+  $("bottomRow").classList.toggle("solo", !probs.length);
+  $("heroProbs").hidden = false;
+  $("heroProbs").innerHTML = probs.length ? `<i class="ti ti-alert-triangle"></i> ${probs.length} problem${probs.length > 1 ? "s" : ""}` : `<i class="ti ti-check"></i> No problems`;
 }
 
 // ---------- render: rules ----------
@@ -607,7 +647,7 @@ function renderRuns(){
     return `<a class="row" href="${esc(r.html_url)}" target="_blank" rel="noopener" style="text-decoration:none">
       <span class="tick"><i class="ti ${r.event === "schedule" ? "ti-clock" : "ti-hand-click"}"></i></span>
       <span class="grow">${esc(new Date(r.created_at).toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" }))}<small>${esc(what)}${secs != null ? " &middot; " + secs + "s" : ""}</small></span>
-      ${dots}<span class="pill ${cls}">${esc(label)}</span></a>`;
+      ${dots}<span class="pill ${cls}">${esc(label)}</span><i class="ti ti-chevron-right chev"></i></a>`;
   }).join("") : `<p class="empty">No runs yet.</p>`;
   const secs = (status?.history || []).map(h => h.sorting_seconds).filter(n => n != null);
   $("avgSecs").textContent = secs.length ? Math.round(secs.reduce((a, b) => a + b, 0) / secs.length) : "-";
