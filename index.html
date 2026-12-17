@@ -898,10 +898,17 @@ function renderBinned(){
 // ---------- inbox backlog + archive switch + every sender with no rule ----------
 const settingOf = (text, key) => { try{ return ((jsyaml.load(text) || {}).settings || {})[key]; }catch{ return undefined; } };
 function noRuleList(){
-  const b = status?.backlog || {};
-  if (b.no_rule_senders?.length) return { senders: b.no_rule_senders, all: b.no_rule_sender_count ?? b.no_rule_senders.length, whole: true };
-  const u = status?.unsorted || [];
-  return { senders: u, all: status?.unsorted_total ?? u.length, whole: false };
+  // recent senders (hourly runs) + old ones (the daily backlog count), merged by address
+  const b = status?.backlog || {}, old = b.no_rule_senders || [], recent = status?.unsorted || [];
+  const byAddr = new Map();
+  for (const s of [...recent, ...old]){
+    const k = senderKey(s.sender), cur = byAddr.get(k);
+    if (cur) cur.count += s.count || 0;
+    else byAddr.set(k, { sender: s.sender, count: s.count || 0, account: s.account, example: s.example });
+  }
+  const senders = [...byAddr.values()].sort((a, c) => c.count - a.count).slice(0, 400);
+  const all = Math.max(byAddr.size, (b.no_rule_sender_count || 0), (status?.unsorted_total || 0));
+  return { senders, all, whole: old.length > 0 };
 }
 function renderBacklog(){
   const b = status?.backlog || {}, accts = b.accounts || {};
@@ -924,7 +931,8 @@ function renderBacklog(){
       ? `${pretty(sortable)} older email${sortable === 1 ? "" : "s"} match a rule but are older than the hourly run looks back. ${live ? "A deep clean runs each night at about 03:17 until they're gone - or press Deep clean." : "Once you go live, a deep clean runs each night until they're gone."}`
       : "Nothing old left for your rules to clear.")
     + (noRule ? ` ${pretty(noRule)} have no rule - give their senders one, or switch on the archive below.` : "")
-    + (full ? ` Fully counted ${ago(b.full_at)}.` : "");
+    + (full ? ` Old emails checked ${ago(b.full_at)}` : "")
+    + (names.some(([k]) => accts[k].partial) ? " (the oldest few thousand per inbox each day - the rest as it goes)." : full ? "." : "");
   $("backlogBoxes").innerHTML = names.map(([k, label, icon]) => {
     const a = accts[k];
     return `<div class="box">
