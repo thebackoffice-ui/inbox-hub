@@ -662,7 +662,8 @@ function renderOverview(){
     $("heroLede").textContent = n ? `${n} inbox${n > 1 ? "es" : ""} checked${run.sorting_seconds != null ? " in " + run.sorting_seconds + "s" : ""}.` : "No mailbox was checked in the last run.";
   }
   const hist = (status.history || []).slice(-24), max = Math.max(1, ...hist.map(h => h.actions || 0));
-  $("heroBars").innerHTML = hist.map(h => {
+  const pad = Math.max(0, 24 - hist.length);   // few runs yet: fill with stubs so it still reads as bars
+  $("heroBars").innerHTML = `<span style="height:6%"></span>`.repeat(pad) + hist.map(h => {
     const failed = Object.values(h.accounts || {}).includes("failed");
     return `<span class="${failed ? "fail" : ""}" style="height:${Math.round(18 + 82 * (h.actions || 0) / max)}%"></span>`;
   }).join("");
